@@ -267,7 +267,7 @@ require("lazy").setup({
   {
     "windwp/nvim-autopairs",
     config = function()
-      require("nvim-autopairs").setup()
+      require("plugins.nvim-autopairs")
     end,
   },
 
