@@ -5,20 +5,45 @@ local lsp = vim.lsp
 local deno_markers = { "deno.json", "deno.jsonc", "deno.lock" }
 local ts_markers = { "package.json", "tsconfig.json", "jsconfig.json", ".git" }
 
+-- Run a command on the named client attached to the current buffer.
+-- Replaces vim.lsp.buf.execute_command(), which is deprecated.
+--
+-- Sends workspace/executeCommand directly rather than using client:exec_cmd():
+-- exec_cmd() refuses commands the server doesn't advertise in
+-- executeCommandProvider, and both "pyright.organizeimports" and
+-- "_typescript.organizeImports" are private/unadvertised commands.
+local function exec_cmd(name, command)
+  local client = lsp.get_clients({ bufnr = 0, name = name })[1]
+  if not client then
+    vim.notify(name .. " is not attached to this buffer", vim.log.levels.WARN)
+    return
+  end
+  client:request("workspace/executeCommand", {
+    command = command.command,
+    arguments = command.arguments,
+  }, nil, 0)
+end
+
 -- Organize imports functions for different language servers
 -- TypeScript/JavaScript: Uses ts_ls execute command
 local function ts_organize_imports()
-  local params = {
+  exec_cmd("ts_ls", {
     command = "_typescript.organizeImports",
     arguments = { api.nvim_buf_get_name(0) },
     title = "",
-  }
-  lsp.buf.execute_command(params)
+  })
 end
 
 -- Go: Uses gopls code action for source.organizeImports
 local function go_organize_imports()
-  local params = lsp.util.make_range_params()
+  local client = lsp.get_clients({ bufnr = 0, name = "gopls" })[1]
+  if not client then
+    vim.notify("gopls is not attached to this buffer", vim.log.levels.WARN)
+    return
+  end
+
+  -- position_encoding is required since Neovim 0.11; omitting it warns.
+  local params = lsp.util.make_range_params(0, client.offset_encoding)
   params.context = { only = { "source.organizeImports" } }
   local result = lsp.buf_request_sync(0, "textDocument/codeAction", params, 1000)
   if not result or vim.tbl_isempty(result) then
@@ -27,10 +52,7 @@ local function go_organize_imports()
   for _, res in pairs(result) do
     for _, action in pairs(res.result or {}) do
       if action.edit then
-        local client = lsp.get_active_clients({ bufnr = 0 })[1]
-        if client then
-          lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
-        end
+        lsp.util.apply_workspace_edit(action.edit, client.offset_encoding)
       end
     end
   end
@@ -38,11 +60,10 @@ end
 
 -- Python: Uses Pyright's organize imports command
 local function py_organize_imports()
-  local params = {
+  exec_cmd("pyright", {
     command = "pyright.organizeimports",
     arguments = { vim.uri_from_bufnr(0) },
-  }
-  lsp.buf.execute_command(params)
+  })
 end
 
 -- Universal organize imports function that detects filetype
