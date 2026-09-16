@@ -158,16 +158,11 @@ local function rustacean_setup()
     tools = {
       executor = require("rustaceanvim.executors").termopen, -- Use termopen executor
       reload_workspace_from_cargo_toml = true,
-      inlay_hints = {
-        auto = true,
-        only_current_line = false,
-        show_parameter_hints = true,
-        parameter_hints_prefix = "<- ",
-        other_hints_prefix = "=> ",
-      },
-      hover_actions = {
-        replace_builtin_hover = true,
-      },
+      -- `tools.inlay_hints` and `tools.hover_actions` were dropped in
+      -- rustaceanvim v6+; both are silently ignored now. Inlay hints are
+      -- native since Neovim 0.10 (rendered from the `inlayHints` settings
+      -- above, toggled per-buffer with <leader>th), and hover actions are
+      -- reached through <leader>rh / `:RustLsp hover actions`.
       crate_graph = {
         backend = "x11",
         output = nil,
