@@ -103,6 +103,12 @@ local function rustacean_setup()
               "unresolved-macro-call",
             },
           },
+          -- Neovim renders code lenses as a virtual line above the item,
+          -- which lands between `#[derive(...)]` / `#[test]` and the item.
+          -- Use `gi` for implementations and <leader>rr/rt/rd instead.
+          lens = {
+            enable = false,
+          },
           inlayHints = {
             bindingModeHints = {
               enable = false,

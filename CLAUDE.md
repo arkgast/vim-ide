@@ -41,7 +41,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **C/C++**: clangd configured to detect `compile_commands.json`, `compile_flags.txt`
 - **Server activation**: All servers are enabled via `vim.lsp.enable()` call at the end of the file
 - **Inlay Hints**: Configured for all supported language servers (TypeScript, Deno, Go, Python, C/C++, Lua) with automatic enabling on LspAttach
-- **Codelens**: Configured for Go and Lua language servers with auto-refresh on buffer enter, cursor hold, and insert leave events
+- **Codelens**: Configured for Go and Lua language servers enabled via `vim.lsp.codelens.enable()` (auto-refreshed by Neovim)
 
 ### Formatting & Linting
 
@@ -52,7 +52,6 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 
 - **Treesitter**: Comprehensive syntax tree parsing with:
   - Advanced text objects (select, swap, move functions/classes/parameters/etc.)
-  - Smart refactoring (highlight definitions, smart rename, navigation)
   - Context awareness (shows current function/class at top of window)
   - Rainbow delimiters for nested code visualization
   - Auto-tagging for HTML/JSX files
@@ -122,13 +121,6 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 - `<leader>sf`: Swap function with next
 - `<leader>sF`: Swap function with previous
 
-### Refactoring
-- `grr`: Smart rename (treesitter scope-aware)
-- `gnd`: Go to definition (treesitter)
-- `gnD`: List all definitions
-- `gO`: List definitions as TOC
-- `]r`/`[r`: Next/previous reference
-
 ### Peeking Definitions
 - `<leader>pf`: Peek function definition
 - `<leader>pc`: Peek class definition
@@ -170,9 +162,9 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 
 ### Codelens
 - `<leader>cl`: Run codelens action under cursor
-- `<leader>cL`: Refresh codelens
+- `<leader>cL`: Toggle codelens for current buffer
 
-**Note**: Codelens are automatically refreshed on buffer enter, cursor hold, and insert leave events. Supported servers:
+**Note**: Codelens are enabled on LspAttach via `vim.lsp.codelens.enable()` and Neovim refreshes them automatically. Supported servers:
 - **Go (gopls)**: Generate, regenerate cgo, tidy, upgrade dependency, vendor, gc details
 - **Lua (lua_ls)**: Various Lua-specific code lenses
 
@@ -262,6 +254,7 @@ rust-analyzer is configured via rustaceanvim (not nvim-lspconfig):
 - Cargo `allFeatures` disabled — Anchor's `idl-build` feature would pull in IDL codegen that references bare `solana_program`, causing `cargo check` to fail with E0433 inside rust-analyzer (Anchor itself warns against adding `solana-program` as a direct dep)
 - Proc macro support enabled (required for Anchor's `#[program]`, `#[derive(Accounts)]`, `declare_id!`)
 - Inlay hints customized for readability
+- Code lenses disabled (`lens.enable = false`) — Neovim draws them as a virtual line above the item, splitting attributes like `#[derive(Accounts)]` from the struct
 - Experimental diagnostics disabled (rust-analyzer's experimental type checker false-positives on Anchor macro expansion; real errors still come from cargo check via checkOnSave)
 - `diagnostics.disabled` includes `unresolved-extern-crate` and `unresolved-macro-call` — Anchor's `#[program]` macro emits paths through `anchor_lang::solana_program` re-export which RA's name resolver can't follow; cargo check resolves them correctly
 - Separate target dir (`cargo.targetDir = true`) so rust-analyzer doesn't clobber `anchor build` / `cargo build-sbf` cache

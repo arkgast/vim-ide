@@ -165,33 +165,6 @@ configs.setup({
       },
     },
   },
-
-  -- Refactor Module
-  refactor = {
-    highlight_definitions = {
-      enable = true,
-      clear_on_cursor_move = true,
-    },
-    highlight_current_scope = {
-      enable = false, -- Can be distracting, enable if you like it
-    },
-    smart_rename = {
-      enable = true,
-      keymaps = {
-        smart_rename = "grr",
-      },
-    },
-    navigation = {
-      enable = true,
-      keymaps = {
-        goto_definition = "gnd",
-        list_definitions = "gnD",
-        list_definitions_toc = "gO",
-        goto_next_usage = "]r",
-        goto_previous_usage = "[r",
-      },
-    },
-  },
 })
 
 -- Treesitter Context (shows function/class context at top)

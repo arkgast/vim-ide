@@ -74,18 +74,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
     vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
 
     -- Inlay hints: initialize disabled; toggle per-buffer with <leader>th
-    if client and client.supports_method("textDocument/inlayHint") then
+    if client and client:supports_method("textDocument/inlayHint") then
       vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
     end
 
-    -- Enable codelens if supported
-    if client and client.supports_method("textDocument/codeLens") then
-      vim.lsp.codelens.refresh()
-      -- Auto-refresh codelens on these events
-      vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold", "InsertLeave" }, {
-        buffer = bufnr,
-        callback = vim.lsp.codelens.refresh,
-      })
+    -- Enable codelens if supported (Neovim keeps enabled lenses refreshed)
+    if client and client:supports_method("textDocument/codeLens") then
+      vim.lsp.codelens.enable(true, { bufnr = bufnr })
     end
 
     -- Buffer local mappings.
@@ -111,9 +106,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, opts)
 
     -- Codelens actions
-    if client and client.supports_method("textDocument/codeLens") then
+    if client and client:supports_method("textDocument/codeLens") then
       map("n", "<leader>cl", vim.lsp.codelens.run, opts)
-      map("n", "<leader>cL", vim.lsp.codelens.refresh, opts)
+      map("n", "<leader>cL", function()
+        vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
+      end, opts)
     end
   end,
 })
