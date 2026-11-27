@@ -21,10 +21,35 @@ npairs.setup({
   },
 })
 
--- rust: <> generics
+-- rust: <> generics (Vec<T>, Context<'info>, Vec::<u8>, impl<T>, fn f<T>)
+-- Pair only when the char *immediately* before `<` is an identifier char or
+-- `:` (turbofish). `if a < b` has a space before `<`, so it stays a plain
+-- comparison. Skip strings/comments. Typing `>` before an auto-inserted `>`
+-- moves over it instead of inserting a second one.
+-- NOTE: autopairs stops at the first with_pair cond that returns non-nil, so
+-- both checks live in a single function.
+local after_ident = cond.before_regex("[%w_:]", 1)
+local skip_nodes = {
+  string_literal = true, raw_string_literal = true,
+  line_comment = true, block_comment = true,
+}
+-- Look at the char *before* the cursor: at end of line the node under the
+-- cursor is the parent block, not the comment/string we are typing in.
+local function in_str_or_comment()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  if col == 0 then return false end
+  local ok, node = pcall(vim.treesitter.get_node, { pos = { row - 1, col - 1 } })
+  while ok and node do
+    if skip_nodes[node:type()] then return true end
+    node = node:parent()
+  end
+  return false
+end
 npairs.add_rules({
   Rule("<", ">", { "rust" })
-    :with_pair(cond.before_regex("[%w_:]", 3))
+    :with_pair(function(opts)
+      return after_ident(opts) and not in_str_or_comment()
+    end)
     :with_move(function(opts) return opts.char == ">" end),
 })
 

@@ -191,6 +191,15 @@ require("nvim-ts-autotag").setup({
     ["html"] = {
       enable_close = true,
     },
+    -- autotag ships a rust config (Leptos/Yew `view!`/`html!` macros) that
+    -- installs a buffer-local insert `>` map. It always inserts `>`, which
+    -- overrides nvim-autopairs' "move past `>`" for generics (`Context<'info>`
+    -- would become `Context<'info>>`). Disable it for rust.
+    ["rust"] = {
+      enable_close = false,
+      enable_rename = false,
+      enable_close_on_slash = false,
+    },
   },
 })
 
