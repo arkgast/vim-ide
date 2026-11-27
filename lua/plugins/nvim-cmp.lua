@@ -2,12 +2,20 @@ local luasnip = require("luasnip")
 local cmp = require("cmp")
 local lspkind = require("lspkind")
 
+-- Leave a snippet once the cursor moves outside it; otherwise an unfinished
+-- snippet (e.g. ts_ls function-call placeholders) stays active and <Tab>
+-- anywhere in the buffer jumps back into it instead of indenting.
+luasnip.config.setup({
+  region_check_events = "CursorMoved,CursorHold,InsertEnter",
+  delete_check_events = "TextChanged,InsertLeave",
+})
+
 require("luasnip.loaders.from_vscode").lazy_load()
 
 local function next_item(fallback)
   if cmp.visible() then
     cmp.select_next_item()
-  elseif luasnip.expand_or_jumpable() then
+  elseif luasnip.expand_or_locally_jumpable() then
     luasnip.expand_or_jump()
   else
     fallback()
@@ -17,27 +25,32 @@ end
 local function prev_item(fallback)
   if cmp.visible() then
     cmp.select_prev_item()
-  elseif luasnip.jumpable(-1) then
+  elseif luasnip.locally_jumpable(-1) then
     luasnip.jump(-1)
   else
     fallback()
   end
 end
 
+-- <CR> only confirms an item you explicitly selected (<Tab>/<C-j>); with
+-- nothing selected it closes the menu and falls through to a normal newline
+-- (via nvim-autopairs' <CR> handling).
 local function confirm_option(fallback)
-  if cmp.visible() then
-    local selected_entry = cmp.get_selected_entry()
-    if selected_entry and selected_entry.source.name == "luasnip" then
-      luasnip.expand_or_jump()
-    else
-      cmp.confirm({ select = true })
-    end
+  local selected_entry = cmp.visible() and cmp.get_selected_entry()
+  if not selected_entry then
+    return fallback()
+  end
+  if selected_entry.source.name == "luasnip" then
+    luasnip.expand_or_jump()
   else
-    fallback()
+    cmp.confirm({ select = false })
   end
 end
 
 cmp.setup({
+  -- Don't auto-select LSP "preselect" items, so <CR> never confirms
+  -- something you didn't pick.
+  preselect = cmp.PreselectMode.None,
   mapping = cmp.mapping.preset.insert({
     ["<Tab>"] = cmp.mapping(next_item, { "i", "s" }),
     ["<C-j>"] = cmp.mapping(next_item, { "i", "s" }),
