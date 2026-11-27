@@ -124,5 +124,6 @@ pip3 install yamllint
 npm install -g @commitlint/{config-conventional,cli}
 npm install -g commitlint-format-json
 
-# Mundo plugin dependency
-pip3 install pynvim
+# Python provider for Neovim (vim-mundo); g.python3_host_prog points here
+uv venv --python 3.13 ~/.local/share/nvim/python-host
+uv pip install --python ~/.local/share/nvim/python-host/bin/python pynvim

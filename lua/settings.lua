@@ -6,6 +6,13 @@ local o = vim.opt
 -- options
 o.termguicolors = true
 
+-- dedicated python3 provider (pynvim) so plugins like vim-mundo don't depend
+-- on whatever python3 happens to be first on PATH. Created by setup.sh.
+local python_host = vim.fn.stdpath("data") .. "/python-host/bin/python"
+if vim.fn.executable(python_host) == 1 then
+  g.python3_host_prog = python_host
+end
+
 -- map leader key to SPACE
 g.mapleader = " "
 
