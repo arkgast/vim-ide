@@ -160,6 +160,9 @@ vim.lsp.config.ts_ls = {
   workspace_required = true,
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   settings = {
+    -- Function/method completions insert `fn(${1:arg})` snippets. nvim-autopairs'
+    -- cmp hook sees the `(` in the resolved item and skips adding its own `()`.
+    completions = { completeFunctionCalls = true },
     typescript = {
       inlayHints = {
         includeInlayParameterNameHints = "all", -- 'none' | 'literals' | 'all'
@@ -198,6 +201,7 @@ vim.lsp.config.denols = {
       enable = true,
       lint = true,
       unstable = true,
+      suggest = { completeFunctionCalls = true },
       codeLens = {
         implementations = true,
         references = true,
