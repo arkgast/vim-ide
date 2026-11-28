@@ -56,6 +56,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Rainbow delimiters for nested code visualization
   - Auto-tagging for HTML/JSX files
   - Treesitter-based folding (files >100 KB skip highlighting and use `indent` folding instead of the treesitter foldexpr)
+  - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
 - **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation

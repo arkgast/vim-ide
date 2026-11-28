@@ -2,12 +2,21 @@ local npairs = require("nvim-autopairs")
 local Rule = require("nvim-autopairs.rule")
 local cond = require("nvim-autopairs.conds")
 
+-- ts_config lists replace the plugin defaults (not merged). The node under
+-- the cursor inside a string is the child (`string_fragment` for ecma,
+-- `string_content` for lua), so list those too.
+local ecma_nodes = { "string", "string_fragment", "template_string", "comment" }
 npairs.setup({
   check_ts = true,
+  -- Default `true` makes `"|"` pair brackets via a cond that short-circuits
+  -- before the treesitter string/comment check, so ts_config would be ignored.
+  enable_bracket_in_quote = false,
   ts_config = {
-    lua = { "string" },
-    javascript = { "template_string" },
-    typescript = { "template_string" },
+    lua = { "string", "source", "string_content" },
+    javascript = ecma_nodes,
+    typescript = ecma_nodes,
+    javascriptreact = ecma_nodes,
+    typescriptreact = ecma_nodes,
   },
   disable_filetype = { "TelescopePrompt", "alpha", "vim" },
   fast_wrap = {
@@ -91,3 +100,20 @@ npairs.add_rules({
       return vim.tbl_contains({ "(  )", "[  ]", "{  }", "<  >" }, context)
     end),
 })
+
+-- Typing the closing bracket in front of ` )`, ` ]`, ` }` moves past the
+-- space and bracket instead of inserting another one. Covers both the space
+-- pair above and LSP edits like ts_ls's `import { name| } from "./mod"`,
+-- which would otherwise become `import { name } }`.
+-- (nvim-autopairs wiki: "Add spaces between parentheses")
+for _, bracket in ipairs({ { "(", ")" }, { "[", "]" }, { "{", "}" } }) do
+  npairs.add_rule(
+    Rule(bracket[1] .. " ", " " .. bracket[2])
+      :with_pair(cond.none())
+      :with_move(function(opts)
+        return opts.char == bracket[2]
+      end)
+      :with_del(cond.none())
+      :use_key(bracket[2])
+  )
+end
