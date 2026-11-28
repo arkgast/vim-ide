@@ -1,5 +1,12 @@
 local configs = require("nvim-treesitter.configs")
 
+-- Shared by highlight `disable` and the fold fallback below.
+local max_filesize = 100 * 1024 -- 100 KB
+local function is_large_file(buf)
+  local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(buf))
+  return ok and stats ~= nil and stats.size > max_filesize
+end
+
 configs.setup({
   -- Parsers
   ensure_installed = {
@@ -41,11 +48,7 @@ configs.setup({
     additional_vim_regex_highlighting = false,
     -- Disable for large files
     disable = function(lang, buf)
-      local max_filesize = 100 * 1024 -- 100 KB
-      local ok, stats = pcall(vim.loop.fs_stat, vim.api.nvim_buf_get_name(buf))
-      if ok and stats and stats.size > max_filesize then
-        return true
-      end
+      return is_large_file(buf)
     end,
   },
 
@@ -121,7 +124,6 @@ configs.setup({
       set_jumps = true, -- Track movements in jumplist
       goto_next_start = {
         ["]f"] = { query = "@function.outer", desc = "Next function start" },
-        ["]c"] = { query = "@class.outer", desc = "Next class start" },
         ["]a"] = { query = "@parameter.inner", desc = "Next parameter start" },
         ["]i"] = { query = "@conditional.outer", desc = "Next conditional start" },
         ["]l"] = { query = "@loop.outer", desc = "Next loop start" },
@@ -135,7 +137,6 @@ configs.setup({
       },
       goto_previous_start = {
         ["[f"] = { query = "@function.outer", desc = "Previous function start" },
-        ["[c"] = { query = "@class.outer", desc = "Previous class start" },
         ["[a"] = { query = "@parameter.inner", desc = "Previous parameter start" },
         ["[i"] = { query = "@conditional.outer", desc = "Previous conditional start" },
         ["[l"] = { query = "@loop.outer", desc = "Previous loop start" },
@@ -148,10 +149,10 @@ configs.setup({
         ["[L"] = { query = "@loop.outer", desc = "Previous loop end" },
       },
       goto_next = {
-        ["]s"] = { query = "@scope", query_group = "locals", desc = "Next scope" },
+        ["]s"] = { query = "@local.scope", query_group = "locals", desc = "Next scope" },
       },
       goto_previous = {
-        ["[s"] = { query = "@scope", query_group = "locals", desc = "Previous scope" },
+        ["[s"] = { query = "@local.scope", query_group = "locals", desc = "Previous scope" },
       },
     },
 
@@ -415,8 +416,22 @@ vim.api.nvim_create_autocmd({ "FileType" }, {
   group = vim.api.nvim_create_augroup("TSFoldFallback", { clear = true }),
   callback = function(args)
     local ok, parser = pcall(vim.treesitter.get_parser, args.buf)
-    if not ok or not parser then
+    if not ok or not parser or is_large_file(args.buf) then
       vim.api.nvim_set_option_value("foldmethod", "indent", { scope = "local" })
     end
   end,
 })
+
+-- Class motions `]c`/`[c`: keep Vim's diff-hunk jumps in diff mode.
+for _, m in ipairs({
+  { "]c", "goto_next_start", "Next class start" },
+  { "[c", "goto_previous_start", "Previous class start" },
+}) do
+  vim.keymap.set({ "n", "x", "o" }, m[1], function()
+    if vim.wo.diff then
+      vim.cmd.normal({ m[1], bang = true })
+    else
+      require("nvim-treesitter.textobjects.move")[m[2]]("@class.outer")
+    end
+  end, { desc = m[3] .. " (diff hunk in diff mode)" })
+end
