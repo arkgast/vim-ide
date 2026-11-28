@@ -143,7 +143,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 - `<leader>oi`: Organize imports (TypeScript/JavaScript/Go/Python)
 - `<leader>rn`: Rename symbol
 - `<leader>i`: Show hover information
-- `<C-i>`: Show signature help
+- `<C-s>` (insert mode, Neovim default): Show signature help
 - `<leader>=`: Format buffer (async)
 - `<leader>e`: Open diagnostic float
 - `<leader>l`: Set diagnostic loclist
