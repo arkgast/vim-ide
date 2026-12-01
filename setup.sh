@@ -31,18 +31,35 @@ brew install eza # ls
 brew install bat # cat
 
 # languages support
+# npm -g installs are per Node version under nvm: run these with the Node that
+# Neovim will see (`nvm alias default <version>` first), or ts_ls etc. won't be on PATH.
+
 ## Typescript
-npm i -g typescript typescript-language-server
-npm install -g @fsouza/prettierd
+# Pin TypeScript 6: typescript@latest is TS 7, which ships no tsserver, and
+# typescript-language-server (ts_ls) needs tsserver.
+npm i -g typescript@6 typescript-language-server
+# tsgo (TypeScript 7 native language server). Projects on TS 7 use their own
+# node_modules copy automatically; this global one backs `:TsServer tsgo`.
+npm i -g @typescript/native-preview
+# ESLint language server (vscode-eslint-language-server). ESLint itself and its
+# config come from each project.
+npm i -g vscode-langservers-extracted
+npm install -g @fsouza/prettierd prettier
+
+## Deno (denols, deno fmt/lint)
+brew install deno
 
 ## JSON
 npm i -g fixjson
 
 ## Solidity
 npm install @nomicfoundation/solidity-language-server -g
+# forge fmt (conform) — Foundry: install manually, see https://getfoundry.sh
+#   curl -L https://foundry.paradigm.xyz | bash && foundryup
 
 # Lua
 brew install lua-language-server
+brew install stylua
 brew install luarocks
 luarocks install luacheck
 luarocks install lanes
@@ -104,6 +121,7 @@ pip3 install nginxfmt
 
 # YAML
 go install github.com/google/yamlfmt/cmd/yamlfmt@latest
+brew install yq # conform yaml formatter
 
 # checkhealth
 pip3 install neovim
