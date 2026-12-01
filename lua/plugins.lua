@@ -42,6 +42,17 @@ require("lazy").setup({
   },
   {
     "neovim/nvim-lspconfig",
+    dependencies = {
+      -- rename/move files in nvim-tree -> servers update imports
+      -- (workspace/willRenameFiles); loaded first so its capabilities are merged
+      {
+        "antosha417/nvim-lsp-file-operations",
+        dependencies = { "nvim-lua/plenary.nvim", "kyazdani42/nvim-tree.lua" },
+        config = function()
+          require("lsp-file-operations").setup()
+        end,
+      },
+    },
     config = function()
       require("plugins.nvim-lspconfig")
     end,

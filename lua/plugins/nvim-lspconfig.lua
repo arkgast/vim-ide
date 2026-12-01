@@ -93,6 +93,12 @@ end
 
 -- config
 local capabilities = require("cmp_nvim_lsp").default_capabilities()
+-- workspace/willRenameFiles etc., so renaming a file in nvim-tree lets the
+-- server rewrite imports (antosha417/nvim-lsp-file-operations)
+local has_file_ops, file_ops = pcall(require, "lsp-file-operations")
+if has_file_ops then
+  capabilities = vim.tbl_deep_extend("force", capabilities, file_ops.default_capabilities())
+end
 
 -- Use LspAttach autocommand to only map the following keys
 -- after the language server attaches to the current buffer

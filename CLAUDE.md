@@ -38,6 +38,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
 - **Custom commands**: TypeScript and Go have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action)
+- **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
 - **Python**: Improved Pyright configuration with better root detection and analysis settings
 - **Rust**: Enhanced rust-analyzer with `cargo.allFeatures` enabled
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`
