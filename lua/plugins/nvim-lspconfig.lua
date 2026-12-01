@@ -24,21 +24,11 @@ local function exec_cmd(name, command)
   }, nil, 0)
 end
 
--- Organize imports functions for different language servers
--- TypeScript/JavaScript: Uses ts_ls execute command
-local function ts_organize_imports()
-  exec_cmd("ts_ls", {
-    command = "_typescript.organizeImports",
-    arguments = { api.nvim_buf_get_name(0) },
-    title = "",
-  })
-end
-
--- Go: Uses gopls code action for source.organizeImports
-local function go_organize_imports()
-  local client = lsp.get_clients({ bufnr = 0, name = "gopls" })[1]
+-- Apply the named client's source.organizeImports code action.
+local function code_action_organize_imports(name)
+  local client = lsp.get_clients({ bufnr = 0, name = name })[1]
   if not client then
-    vim.notify("gopls is not attached to this buffer", vim.log.levels.WARN)
+    vim.notify(name .. " is not attached to this buffer", vim.log.levels.WARN)
     return
   end
 
@@ -56,6 +46,27 @@ local function go_organize_imports()
       end
     end
   end
+end
+
+-- TypeScript/JavaScript: ts_ls uses its private command; tsgo and denols
+-- expose organize imports as a code action.
+local function ts_organize_imports()
+  if lsp.get_clients({ bufnr = 0, name = "ts_ls" })[1] then
+    exec_cmd("ts_ls", {
+      command = "_typescript.organizeImports",
+      arguments = { api.nvim_buf_get_name(0) },
+      title = "",
+    })
+  elseif lsp.get_clients({ bufnr = 0, name = "tsgo" })[1] then
+    code_action_organize_imports("tsgo")
+  else
+    code_action_organize_imports("denols")
+  end
+end
+
+-- Go: Uses gopls code action for source.organizeImports
+local function go_organize_imports()
+  code_action_organize_imports("gopls")
 end
 
 -- Python: Uses Pyright's organize imports command
@@ -138,7 +149,88 @@ vim.api.nvim_create_autocmd("LspAttach", {
 })
 
 -- Language servers setup
--- typescript
+-- typescript: one server per project, ts_ls (tsserver, TypeScript <= 6) or
+-- tsgo (TypeScript 7 native). TS 7 ships no tsserver, so ts_ls cannot run on a
+-- project whose own node_modules/typescript is v7+.
+--   vim.g.ts_server = "auto" (default) | "ts_ls" | "tsgo"
+-- auto picks tsgo when the project has a local tsgo or TypeScript >= 7.
+-- Switch at runtime with :TsServer [auto|ts_ls|tsgo].
+vim.g.ts_server = vim.g.ts_server or "auto"
+
+local function project_ts_major(root)
+  local f = io.open(root .. "/node_modules/typescript/package.json")
+  if not f then
+    return nil
+  end
+  local ok, pkg = pcall(vim.json.decode, f:read("*a"))
+  f:close()
+  return ok and tonumber(((pkg or {}).version or ""):match("^(%d+)")) or nil
+end
+
+-- Command for tsgo in this project: local tsgo, else the project's TS 7 `tsc`
+-- (same native binary), else a global tsgo (@typescript/native-preview).
+local function tsgo_cmd(root)
+  local local_tsgo = root .. "/node_modules/.bin/tsgo"
+  if vim.fn.executable(local_tsgo) == 1 then
+    return { local_tsgo, "--lsp", "--stdio" }
+  end
+  local local_tsc = root .. "/node_modules/.bin/tsc"
+  if (project_ts_major(root) or 0) >= 7 and vim.fn.executable(local_tsc) == 1 then
+    return { local_tsc, "--lsp", "--stdio" }
+  end
+  if vim.fn.executable("tsgo") == 1 then
+    return { "tsgo", "--lsp", "--stdio" }
+  end
+end
+
+local function ts_server_for(root)
+  local pref = vim.g.ts_server
+  local want
+  if pref == "ts_ls" or pref == "tsgo" then
+    want = pref
+  elseif (project_ts_major(root) or 0) >= 7 or vim.fn.executable(root .. "/node_modules/.bin/tsgo") == 1 then
+    want = "tsgo"
+  else
+    want = "ts_ls"
+  end
+  if want == "tsgo" and not tsgo_cmd(root) then
+    vim.notify_once("tsgo not found for " .. root .. "; using ts_ls", vim.log.levels.WARN)
+    want = "ts_ls"
+  end
+  return want
+end
+
+-- root_dir for ts_ls/tsgo: skip Deno projects, then only claim the project if
+-- it is assigned to this server.
+local function ts_root_dir(server)
+  return function(bufnr, on_dir)
+    local fname = vim.api.nvim_buf_get_name(bufnr)
+    if vim.fs.root(fname, deno_markers) then
+      return
+    end
+    local r = vim.fs.root(fname, ts_markers)
+    if r and ts_server_for(r) == server then
+      on_dir(r)
+    end
+  end
+end
+
+vim.api.nvim_create_user_command("TsServer", function(o)
+  if o.args ~= "" then
+    vim.g.ts_server = o.args
+  end
+  -- disabling stops the clients; re-enabling re-runs root_dir on every buffer
+  vim.lsp.enable({ "ts_ls", "tsgo" }, false)
+  vim.lsp.enable({ "ts_ls", "tsgo" })
+  vim.notify("TypeScript server: " .. vim.g.ts_server)
+end, {
+  nargs = "?",
+  complete = function()
+    return { "auto", "ts_ls", "tsgo" }
+  end,
+  desc = "Choose the TypeScript server (auto | ts_ls | tsgo) and restart",
+})
+
 vim.lsp.config.ts_ls = {
   capabilities = capabilities,
   cmd = { "typescript-language-server", "--stdio" },
@@ -148,16 +240,7 @@ vim.lsp.config.ts_ls = {
       description = "Organize TypeScript/JavaScript Imports",
     },
   },
-  root_dir = function(bufnr, on_dir)
-    local fname = vim.api.nvim_buf_get_name(bufnr)
-    if vim.fs.root(fname, deno_markers) then
-      return
-    end
-    local r = vim.fs.root(fname, ts_markers)
-    if r then
-      on_dir(r)
-    end
-  end,
+  root_dir = ts_root_dir("ts_ls"),
   workspace_required = true,
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   settings = {
@@ -191,6 +274,31 @@ vim.lsp.config.ts_ls = {
   },
 }
 
+-- tsgo speaks LSP natively and takes VS Code-style settings.
+local tsgo_lang_settings = {
+  suggest = { completeFunctionCalls = true },
+  inlayHints = {
+    parameterNames = { enabled = "all", suppressWhenArgumentMatchesName = false },
+    parameterTypes = { enabled = true },
+    variableTypes = { enabled = true, suppressWhenTypeMatchesName = true },
+    propertyDeclarationTypes = { enabled = true },
+    functionLikeReturnTypes = { enabled = true },
+    enumMemberValues = { enabled = true },
+  },
+}
+vim.lsp.config.tsgo = {
+  capabilities = capabilities,
+  cmd = function(dispatchers, config)
+    return vim.lsp.rpc.start(tsgo_cmd(config.root_dir) or { "tsgo", "--lsp", "--stdio" }, dispatchers)
+  end,
+  root_dir = ts_root_dir("tsgo"),
+  workspace_required = true,
+  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+  settings = {
+    typescript = tsgo_lang_settings,
+    javascript = tsgo_lang_settings,
+  },
+}
 vim.lsp.config.denols = {
   capabilities = capabilities,
   cmd = { "deno", "lsp" },
@@ -426,6 +534,7 @@ vim.lsp.config.lua_ls = {
 -- Note: rust_analyzer is configured via rustaceanvim plugin
 vim.lsp.enable({
   "ts_ls",
+  "tsgo",
   "denols",
   "tailwindcss",
   "gopls",

@@ -30,10 +30,13 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **Root markers**: Uses `root_markers` array with `.git` as fallback for better project detection. No dependency on `lspconfig.util` — root resolution uses built-in `vim.fs.root` when a function form is required.
 - **Workspace required**: Most servers set `workspace_required = true` so they don't attach to single files outside a project root.
 - **Multi-runtime JavaScript/TypeScript**: Disambiguates via root detection:
-  - `ts_ls`: uses a `root_dir` function that returns nil if a Deno marker is found, otherwise resolves `package.json` / `tsconfig.json` / `jsconfig.json` / `.git`
+  - `ts_ls` / `tsgo`: share a `root_dir` (`ts_root_dir(server)`) that returns nil if a Deno marker is found, otherwise resolves `package.json` / `tsconfig.json` / `jsconfig.json` / `.git`, then claims the project only if it is assigned to that server. One TS server per project:
+    - `vim.g.ts_server = "auto"` (default): `tsgo` when the project's own `node_modules/typescript` is v7+ (TS 7 ships no tsserver) or it has a local `tsgo`; otherwise `ts_ls`. Falls back to `ts_ls` with a warning if no tsgo binary is found.
+    - `:TsServer [auto|ts_ls|tsgo]` switches and restarts the servers.
+    - tsgo cmd: project `node_modules/.bin/tsgo`, else the project's TS 7 `tsc --lsp --stdio`, else global `tsgo` (`@typescript/native-preview`).
   - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
-- **Custom commands**: TypeScript and Go have custom `:OrganizeImports` commands
+- **Custom commands**: TypeScript and Go have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action)
 - **Python**: Improved Pyright configuration with better root detection and analysis settings
 - **Rust**: Enhanced rust-analyzer with `cargo.allFeatures` enabled
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`
