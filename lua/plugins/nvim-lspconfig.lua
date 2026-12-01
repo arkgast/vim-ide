@@ -299,6 +299,19 @@ vim.lsp.config.tsgo = {
     javascript = tsgo_lang_settings,
   },
 }
+
+-- eslint: vscode-eslint-language-server (vscode-langservers-extracted).
+-- nvim-lspconfig's lsp/eslint.lua supplies cmd (prefers the project's
+-- node_modules/.bin), root detection (only projects with an eslint config),
+-- workspace folder and Yarn PnP handling, and :LspEslintFixAll.
+vim.lsp.config.eslint = {
+  capabilities = capabilities,
+  settings = {
+    -- conform/prettier formats; keep eslint out of vim.lsp.buf.format()
+    format = false,
+  },
+}
+
 vim.lsp.config.denols = {
   capabilities = capabilities,
   cmd = { "deno", "lsp" },
@@ -535,6 +548,7 @@ vim.lsp.config.lua_ls = {
 vim.lsp.enable({
   "ts_ls",
   "tsgo",
+  "eslint",
   "denols",
   "tailwindcss",
   "gopls",

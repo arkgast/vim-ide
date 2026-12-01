@@ -34,6 +34,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
     - `vim.g.ts_server = "auto"` (default): `tsgo` when the project's own `node_modules/typescript` is v7+ (TS 7 ships no tsserver) or it has a local `tsgo`; otherwise `ts_ls`. Falls back to `ts_ls` with a warning if no tsgo binary is found.
     - `:TsServer [auto|ts_ls|tsgo]` switches and restarts the servers.
     - tsgo cmd: project `node_modules/.bin/tsgo`, else the project's TS 7 `tsc --lsp --stdio`, else global `tsgo` (`@typescript/native-preview`).
+  - `eslint`: vscode-eslint-language-server; defaults (cmd, root detection on eslint config files, `:LspEslintFixAll`) come from nvim-lspconfig's `lsp/eslint.lua`. `format = false` so it never formats.
   - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
 - **Custom commands**: TypeScript and Go have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action)
@@ -49,7 +50,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 ### Formatting & Linting
 
 - **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `uv run black`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: Managed by nvim-lint (`lua/plugins/nvim-lint.lua`) with automatic detection of Deno vs Node.js projects via file presence checks
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS linters.
 
 ### Key Features
 
