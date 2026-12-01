@@ -89,6 +89,49 @@ cmp.setup({
   },
 })
 
+-- ts_ls decides whether to turn a function completion into a call snippet
+-- (completeFunctionCalls) via quickinfo on the half-typed word, which returns
+-- nothing inside `import { fo| }`, so it inserts `import { foo(a, b) }`.
+-- Undo the call part right after confirming inside an import/export list.
+local import_context = require("import_context")
+local Kind = cmp.lsp.CompletionItemKind
+cmp.event:on("confirm_done", function(evt)
+  local item = evt.entry:get_completion_item()
+  if evt.entry.source.name ~= "nvim_lsp" or (item.kind ~= Kind.Function and item.kind ~= Kind.Method) then
+    return
+  end
+  if not import_context.in_import() then
+    return
+  end
+  vim.schedule(function()
+    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    local line = vim.api.nvim_get_current_line()
+    -- Find the `(...)` that contains or ends at the cursor.
+    local init = 1
+    while true do
+      local s, e = line:find("%b()", init)
+      if not s then
+        return
+      end
+      if s <= col + 1 and e >= col then
+        pcall(luasnip.unlink_current)
+        vim.api.nvim_buf_set_text(0, row - 1, s - 1, row - 1, e, {})
+        local mode = vim.api.nvim_get_mode().mode
+        if mode ~= "i" then
+          -- a placeholder was selected (select mode): back to insert mode
+          vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+          vim.api.nvim_win_set_cursor(0, { row, s - 1 })
+          vim.cmd("startinsert")
+        else
+          vim.api.nvim_win_set_cursor(0, { row, s - 1 })
+        end
+        return
+      end
+      init = e + 1
+    end
+  end)
+end)
+
 cmp.setup.cmdline(":", {
   mapping = cmp.mapping.preset.cmdline(),
   sources = cmp.config.sources({

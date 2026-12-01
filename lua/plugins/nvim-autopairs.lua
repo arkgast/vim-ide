@@ -82,7 +82,14 @@ npairs.add_rule(
 local ok, cmp = pcall(require, "cmp")
 if ok then
   local cmp_autopairs = require("nvim-autopairs.completion.cmp")
-  cmp.event:on("confirm_done", cmp_autopairs.on_confirm_done())
+  local import_context = require("import_context")
+  local add_parens = cmp_autopairs.on_confirm_done()
+  cmp.event:on("confirm_done", function(evt)
+    -- `import { fn }` / `export { fn }` take names, not calls
+    if not import_context.in_import() then
+      add_parens(evt)
+    end
+  end)
 end
 
 -- space-in-brackets: ( | ) on <space>, backspace removes both
