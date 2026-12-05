@@ -291,7 +291,12 @@ require("lazy").setup({
     cmd = "ZenMode",
     keys = { { "<leader>m", ":ZenMode<CR>", desc = "Zen Mode" } },
     config = function()
-      require("zen-mode").setup()
+      require("zen-mode").setup({
+        plugins = {
+          -- `enabled = true` means zen-mode hides gitsigns while active
+          gitsigns = { enabled = true },
+        },
+      })
     end,
   },
 
@@ -345,7 +350,14 @@ require("lazy").setup({
   },
 
   -- tmux
-  "christoomey/vim-tmux-navigator",
+  {
+    "christoomey/vim-tmux-navigator",
+    init = function()
+      -- mappings live in keybindings.lua (zen-mode aware); the plugin's
+      -- defaults would load later and overwrite them
+      vim.g.tmux_navigator_no_mappings = 1
+    end,
+  },
 
   -- discoverability
   {

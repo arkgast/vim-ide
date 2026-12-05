@@ -17,10 +17,25 @@ map("n", "tt", ":tabnext<CR>", opts)
 map("n", "tT", ":tabprevious<CR>", opts)
 
 -- move between buffers
-map("n", "<C-h>", ":TmuxNavigateLeft<CR>", opts)
-map("n", "<C-j>", ":TmuxNavigateDown<CR>", opts)
-map("n", "<C-k>", ":TmuxNavigateUp<CR>", opts)
-map("n", "<C-l>", ":TmuxNavigateRight<CR>", opts)
+-- In zen mode, `wincmd` (run by TmuxNavigate*) would leave the zen float and
+-- zen-mode closes on WinEnter, so jump straight to the tmux pane instead.
+local function navigate(cmd, tmux_dir)
+  return function()
+    local ok, zen = pcall(require, "zen-mode.view")
+    if ok and zen.is_open() then
+      if vim.env.TMUX then
+        vim.fn.system({ "tmux", "select-pane", tmux_dir })
+      end
+      return
+    end
+    vim.cmd(cmd)
+  end
+end
+map("n", "<C-h>", navigate("TmuxNavigateLeft", "-L"), opts)
+map("n", "<C-j>", navigate("TmuxNavigateDown", "-D"), opts)
+map("n", "<C-k>", navigate("TmuxNavigateUp", "-U"), opts)
+map("n", "<C-l>", navigate("TmuxNavigateRight", "-R"), opts)
+map("n", "<C-\\>", navigate("TmuxNavigatePrevious", "-l"), opts)
 
 -- git
 map("n", "<leader>g", ":Git<CR>", opts)
