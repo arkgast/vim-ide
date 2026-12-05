@@ -32,6 +32,7 @@ conform.setup({
     go = { "gofmt" },
     rust = { "rustfmt" },
     python = { "black" },
+    htmldjango = { "djlint" },
     javascript = { "prettierd", "prettier", stop_after_first = true },
     typescript = { "prettierd", "prettier", stop_after_first = true },
     typescriptreact = { "prettierd", "prettier", stop_after_first = true },
@@ -43,9 +44,17 @@ conform.setup({
     -- ["*"] = { "codespell" },
   },
   formatters = {
+    -- Prefer the project's own black (pinned version, same as CI), else the
+    -- global one. Args/cwd come from conform's builtin black definition.
     black = {
-      command = "uv",
-      args = { "run", "black", "-" },
+      command = function(_, ctx)
+        local venv = vim.fs.find({ ".venv", "venv" }, { path = ctx.dirname, upward = true, type = "directory" })[1]
+        local local_black = venv and vim.fs.joinpath(venv, "bin", "black")
+        if local_black and vim.fn.executable(local_black) == 1 then
+          return local_black
+        end
+        return "black"
+      end,
     },
     forge = {
       command = "forge",

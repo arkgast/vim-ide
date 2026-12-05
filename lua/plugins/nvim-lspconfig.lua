@@ -367,7 +367,7 @@ vim.lsp.config.tailwindcss = {
   cmd = { "tailwindcss-language-server", "--stdio" },
   root_markers = { "tailwind.config.js", "tailwind.config.ts", "tailwind.config.cjs", ".git" },
   workspace_required = true,
-  filetypes = { "html", "css", "scss", "javascriptreact", "typescriptreact" },
+  filetypes = { "html", "htmldjango", "css", "scss", "javascriptreact", "typescriptreact" },
 }
 
 -- go
@@ -412,11 +412,46 @@ vim.lsp.config.gopls = {
 }
 
 -- python
+local py_root_markers = {
+  "pyrightconfig.json",
+  "pyproject.toml",
+  "setup.py",
+  "setup.cfg",
+  "requirements.txt",
+  "Pipfile",
+  "manage.py", -- Django
+  ".git",
+}
+
+-- Interpreter pyright should resolve imports against: the project's own
+-- virtualenv (.venv from uv/poetry, or venv), else an activated $VIRTUAL_ENV.
+-- Without this pyright uses the first `python` on PATH and reports every
+-- third-party import (django, ...) as unresolved.
+local function python_path(root)
+  if root then
+    for _, venv in ipairs({ ".venv", "venv" }) do
+      local py = vim.fs.joinpath(root, venv, "bin", "python")
+      if vim.fn.executable(py) == 1 then
+        return py
+      end
+    end
+  end
+  local active = vim.env.VIRTUAL_ENV
+  if active and vim.fn.executable(active .. "/bin/python") == 1 then
+    return active .. "/bin/python"
+  end
+end
+
 vim.lsp.config.pyright = {
   capabilities = capabilities,
   cmd = { "pyright-langserver", "--stdio" },
-  root_markers = { "pyrightconfig.json", "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
+  root_markers = py_root_markers,
   workspace_required = true,
+  before_init = function(_, config)
+    -- Assign in place (client.settings is this same table) and always assign,
+    -- so a path found for one project never leaks into the next.
+    config.settings.python.pythonPath = python_path(config.root_dir)
+  end,
   commands = {
     OrganizeImports = {
       py_organize_imports,
@@ -439,6 +474,20 @@ vim.lsp.config.pyright = {
       },
     },
   },
+}
+
+-- ruff: Python linting (and quick fixes) from the language server, like
+-- eslint for JS/TS. Formatting stays with black via conform; hover is left
+-- to pyright.
+vim.lsp.config.ruff = {
+  capabilities = capabilities,
+  cmd = { "ruff", "server" },
+  root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", unpack(py_root_markers) },
+  workspace_required = true,
+  filetypes = { "python" },
+  on_attach = function(client)
+    client.server_capabilities.hoverProvider = false
+  end,
 }
 
 -- solidity
@@ -559,6 +608,7 @@ vim.lsp.enable({
   "tailwindcss",
   "gopls",
   "pyright",
+  "ruff",
   "solidity",
   "clangd",
   "csharp_ls",

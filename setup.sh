@@ -82,9 +82,11 @@ cargo install cargo-watch
 # CSharp
 dotnet tool install --global csharp-ls
 
-# Python
+# Python (pyright: types/LSP, ruff: lint LSP, black: format, djlint: Django templates)
 npm i -g pyright
-pip3 install black
+uv tool install ruff
+uv tool install black
+uv tool install djlint
 
 # Go
 ## Language Server

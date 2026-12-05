@@ -18,6 +18,7 @@ configs.setup({
     "tsx",
     "go",
     "python",
+    "htmldjango",
     "c",
     "cpp",
     "c_sharp",

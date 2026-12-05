@@ -39,7 +39,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
 - **Custom commands**: TypeScript and Go have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action)
 - **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
-- **Python**: Improved Pyright configuration with better root detection and analysis settings
+- **Python**: Pyright roots on `manage.py`/`pyproject.toml`/etc.; `before_init` points `python.pythonPath` at the project's `.venv`/`venv` (else `$VIRTUAL_ENV`) so Django and other deps resolve without activating the venv. `ruff` LSP adds lint diagnostics and fixes
 - **Rust**: Enhanced rust-analyzer with `cargo.allFeatures` enabled
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`
 - **Solidity**: Configured for both Hardhat and Foundry projects
@@ -50,8 +50,8 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 
 ### Formatting & Linting
 
-- **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `uv run black`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS linters.
+- **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project's `.venv`/`venv` black if present, else the global one), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters.
 - **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
 ### Key Features
@@ -99,7 +99,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 - **Diagnostic displays**: Virtual text is disabled; diagnostics appear in floating windows on CursorHold
 - **Undo persistence**: Stored in `~/.config/nvim/undodir`
 - **Tab width**: Default 2 spaces (4 for Solidity, C#, Java, Python, Rust, PHP). Nginx and Make use literal tabs (`noexpandtab`) with width 4.
-- **Python dependency management**: Uses `uv` for running black formatter
+- **Python tooling**: pyright via npm; ruff, black, djlint via `uv tool install` (setup.sh)
 
 ## Treesitter Keybindings
 
@@ -300,3 +300,58 @@ Solana CLI:
 Installed via `setup.sh`:
 - Solana CLI from `release.anza.xyz` (Anza fork — current upstream)
 - Anchor via `avm` (Anchor Version Manager); `avm install latest && avm use latest`
+
+## Python / Django Development
+
+Tooling: pyright (types, completion, go-to-definition), ruff LSP (lint diagnostics and quick fixes), black (format on save), djlint (format Django templates), treesitter `python` + `htmldjango` parsers.
+
+### One-time machine setup
+
+```bash
+npm i -g pyright          # re-run after switching the default nvm Node version
+uv tool install ruff
+uv tool install black
+uv tool install djlint
+```
+
+Then `:TSUpdate htmldjango` in Neovim (it also auto-installs the first time a template is opened).
+
+### Per Django project
+
+1. Create the virtualenv **in the project root** as `.venv` (or `venv`), the directory that holds `manage.py`/`pyproject.toml`. Pyright resolves imports against `<root>/.venv/bin/python` automatically, so there is no need to activate it before launching nvim:
+   ```bash
+   uv init && uv add django         # or: python -m venv .venv && .venv/bin/pip install django
+   ```
+2. Add Django type stubs so pyright understands models, managers and querysets:
+   ```bash
+   uv add --dev django-types        # or: .venv/bin/pip install django-types
+   ```
+3. Optional: pin the formatter per project. If `.venv/bin/black` exists it is used instead of the global one (so it matches CI):
+   ```bash
+   uv add --dev black
+   ```
+4. Optional: configure ruff in `pyproject.toml` (without config ruff uses its defaults, rules `E` + `F`):
+   ```toml
+   [tool.ruff]
+   line-length = 88
+   [tool.ruff.lint]
+   select = ["E", "F", "I", "DJ"]   # DJ = flake8-django rules
+   ```
+5. Optional: djlint config for templates in `pyproject.toml`:
+   ```toml
+   [tool.djlint]
+   profile = "django"
+   indent = 2
+   ```
+
+### How the project is detected
+
+- Root markers: `pyrightconfig.json`, `pyproject.toml`, `setup.py`, `setup.cfg`, `requirements.txt`, `Pipfile`, `manage.py`, `.git` (nearest wins). Servers do not attach to Python files outside a project (`workspace_required`).
+- Interpreter: `<root>/.venv/bin/python`, then `<root>/venv/bin/python`, then `$VIRTUAL_ENV`. After creating the venv in an already-open session, run `:lsp restart` (or reopen nvim).
+- Templates: `.html` files whose first lines contain `{% extends/block/load %}` or `{# ` get filetype `htmldjango` (Neovim's built-in detection). For other templates, set it manually: `:set ft=htmldjango`.
+
+### Verifying
+
+- `:checkhealth vim.lsp`: `pyright` and `ruff` should be attached to a `.py` buffer.
+- `import django` shows no "unresolved import" diagnostic. If it does, the venv is not in the detected root.
+- `<leader>oi` organizes imports (pyright); `ga` shows ruff fixes.
