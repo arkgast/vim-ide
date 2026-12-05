@@ -61,7 +61,9 @@ npm install @nomicfoundation/solidity-language-server -g
 brew install lua-language-server
 brew install stylua
 brew install luarocks
-luarocks install luacheck
+# luacheck 1.2 is not compatible with Lua 5.5 (brew `lua`); build it for LuaJIT
+brew install luajit
+luarocks --lua-version 5.1 --lua-dir "$(brew --prefix luajit)" install luacheck
 luarocks install lanes
 
 # Rust
@@ -92,7 +94,7 @@ uv tool install djlint
 ## Language Server
 go install golang.org/x/tools/gopls@latest
 ## Linter
-go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.54.2
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 
 ## Protobuf
 

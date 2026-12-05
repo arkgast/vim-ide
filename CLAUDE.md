@@ -51,7 +51,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 ### Formatting & Linting
 
 - **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project's `.venv`/`venv` black if present, else the global one), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters.
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer, so it's not in nvim-lint either. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo.
 - **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
 ### Key Features
@@ -90,7 +90,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 ### Adding Formatters/Linters
 
 - Add formatter to `formatters_by_ft` in conform.lua
-- Add linter to `linters_by_ft` in nvim-lint.lua
+- Add linter to `linters_by_ft` in nvim-lint.lua (use nvim-lint's linter name, e.g. `golangcilint`, not the binary name)
 - For custom formatters, define them in the `formatters` table (see forge, deno, black examples)
 
 ## Important Configuration Details
