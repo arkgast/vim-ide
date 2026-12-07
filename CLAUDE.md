@@ -40,7 +40,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **Custom commands**: TypeScript, Go and Python have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action; Python: ruff CLI via conform, see Organize Imports)
 - **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
 - **Python**: Pyright roots on `manage.py`/`pyproject.toml`/etc.; `before_init` points `python.pythonPath` at the project's `.venv`/`venv` (else `$VIRTUAL_ENV`) so Django and other deps resolve without activating the venv. `ruff` LSP adds lint diagnostics and fixes. `lua/python_venv.lua` is the shared lookup: the project venv's copy of python/ruff/black wins over the global one (pyright, ruff LSP, conform black and `ruff_imports`)
-- **Rust**: Enhanced rust-analyzer with `cargo.allFeatures` enabled
+- **Rust**: rust-analyzer is configured by rustaceanvim, not here (see Rust Development)
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`
 - **Solidity**: Configured for both Hardhat and Foundry projects
 - **C/C++**: clangd configured to detect `compile_commands.json`, `compile_flags.txt`
@@ -250,7 +250,7 @@ rustaceanvim is the modern successor to rust-tools.nvim with enhanced rust-analy
 - **Clippy Integration**: Runs clippy with `--all` and `-W clippy::all` flags
 - **Proc Macros**: Full procedural macro support
 - **Experimental Diagnostics**: Enhanced error detection
-- **DAP Integration**: Debugging via codelldb (install via Mason)
+- **DAP Integration**: No adapter is configured, so rustaceanvim uses `codelldb` from PATH, else `lldb-dap` (setup.sh symlinks Xcode's into `~/.local/bin`)
 - **Grouped Code Actions**: Intelligent grouping of rust-analyzer actions
 - **Macro Expansion**: View expanded macros in popup
 - **Error Explanations**: Detailed rustc error explanations

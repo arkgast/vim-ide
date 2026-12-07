@@ -145,14 +145,8 @@ local function rustacean_setup()
       },
     },
 
-    -- DAP configuration for debugging
-    dap = {
-      adapter = require("rustaceanvim.config").get_codelldb_adapter(
-        vim.fn.stdpath("data") .. "/mason/bin/codelldb",
-        vim.fn.stdpath("data") .. "/mason/packages/codelldb/extension/lldb/lib/liblldb.dylib" -- macOS
-        -- Use this for Linux: vim.fn.stdpath("data") .. "/mason/packages/codelldb/extension/lldb/lib/liblldb.so"
-      ),
-    },
+    -- DAP: no adapter set, so rustaceanvim picks `codelldb` from PATH, else
+    -- `lldb-dap` (setup.sh links Xcode's into ~/.local/bin).
 
     -- Tools configuration
     tools = {

@@ -14,7 +14,6 @@ require("ibl").setup({
       "nvim-tree",
       "Trouble",
       "lazy",
-      "mason",
       "notify",
       "toggleterm",
       "lspinfo",

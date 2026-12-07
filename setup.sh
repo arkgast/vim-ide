@@ -70,6 +70,9 @@ luarocks install lanes
 rustup component add rust-analyzer
 rustup component add rustfmt
 rustup component add clippy
+# Debugger: rustaceanvim uses `codelldb` from PATH, else `lldb-dap`. Xcode ships
+# lldb-dap but not on PATH:
+ln -sf "$(xcrun -f lldb-dap)" ~/.local/bin/lldb-dap
 
 cargo install cargo-watch
 
