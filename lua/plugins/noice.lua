@@ -25,6 +25,18 @@ require("noice").setup({
     lsp_doc_border = true,
   },
   routes = {
+    -- pyright reports "Analyzing…" progress after nearly every keystroke;
+    -- keep progress for slower, rarer work (rust-analyzer indexing, etc.).
+    {
+      filter = {
+        event = "lsp",
+        kind = "progress",
+        cond = function(message)
+          return vim.tbl_get(message.opts, "progress", "client") == "pyright"
+        end,
+      },
+      opts = { skip = true },
+    },
     {
       filter = { event = "msg_show", kind = "", find = "written" },
       opts = { skip = true },
