@@ -21,6 +21,16 @@ o.background = "dark"
 
 -- autocmd
 cmd([[autocmd FileType solidity,cs,java,python,rust,php setlocal shiftwidth=4 softtabstop=4 tabstop=4 ]])
+-- Built-in Python indent (treesitter indent is disabled for Python), set to
+-- black/PEP 8 style: brackets indent their contents one shiftwidth (default
+-- is two) and the closing bracket lines up with the line that opened it
+-- (default aligns it with the last item).
+g.python_indent = {
+  open_paren = "shiftwidth()",
+  nested_paren = "shiftwidth()",
+  continue = "shiftwidth()",
+  closed_paren_align_last_line = false,
+}
 
 cmd([[
   autocmd FileType nginx,make setlocal noexpandtab tabstop=4 shiftwidth=4 softtabstop=0
