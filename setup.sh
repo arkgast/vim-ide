@@ -34,6 +34,9 @@ brew install uv  # Python tools (ruff, black, djlint, ...) and the pynvim host
 # languages support
 # npm -g installs are per Node version under nvm: run these with the Node that
 # Neovim will see (`nvm alias default <version>` first), or ts_ls etc. won't be on PATH.
+# When upgrading Node, carry the global packages (pyright, ts_ls, eslint, tailwind,
+# solidity LS, prettierd, ...) over to the new version:
+#   nvm install <new> --reinstall-packages-from=<old> && nvm alias default <new>
 
 ## Typescript
 # Pin TypeScript 6: typescript@latest is TS 7, which ships no tsserver, and
