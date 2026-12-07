@@ -1,8 +1,11 @@
 require("flash").setup({
   modes = {
+    -- f/F/t/T/;/, stay native Vim. Flash's char mode made `df{` wait for a
+    -- jump label whenever several `{` were on screen (jump_labels), let f/t
+    -- cross lines (multi_line), and after a dot-repeated `df{.` a later `dt{`
+    -- acted like `df{`. Label jumps remain on `s`/`S`/`r`.
     char = {
-      enabled = true,
-      jump_labels = true,
+      enabled = false,
     },
     search = {
       enabled = false,
