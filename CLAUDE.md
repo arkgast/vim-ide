@@ -99,7 +99,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 - **Diagnostic displays**: Virtual text is disabled; diagnostics appear in floating windows on CursorHold
 - **Undo persistence**: Stored in `~/.config/nvim/undodir`
 - **Tab width**: Default 2 spaces (4 for Solidity, C#, Java, Python, Rust, PHP). Nginx and Make use literal tabs (`noexpandtab`) with width 4. Python uses Vim's built-in indent (treesitter indent is disabled for it) with `g.python_indent` set to black style: one shiftwidth inside brackets, closing bracket aligned with the line that opened it.
-- **Python tooling**: pyright via npm; ruff, black, djlint via `uv tool install` (setup.sh)
+- **Tooling**: every external tool the config calls is installed by `setup.sh` (Python CLIs via `uv tool install`, pyright and JS tools via npm)
 
 ## Treesitter Keybindings
 

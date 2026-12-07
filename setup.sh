@@ -1,16 +1,15 @@
-# Install package manager
-mkdir -p ~/.local/share/nvim/site/pack/packer/start
-cd ~/.local/share/nvim/site/pack/packer/start
-git clone --depth 1 https://github.com/wbthomason/packer.nvim packer.nvim
-cd -
+# Plugins: lazy.nvim bootstraps itself on first start (see init.lua), then
+#   nvim --headless -c "Lazy! sync" -c "qa"
 
 # mongo tools - https://www.mongodb.com/docs/database-tools/installation/installation-macos/
 brew tap mongodb/brew
 brew install mongodb-database-tools
 brew upgrade mongodb-database-tools
 
-# install volta, cmake
-# install rust
+# Toolchains installed manually:
+#   Node via nvm (https://github.com/nvm-sh/nvm), Go (https://go.dev/dl),
+#   .NET SDK for csharp-ls (https://dotnet.microsoft.com/download)
+# Rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 
 # install ohmyposh
@@ -29,6 +28,7 @@ brew install fd
 brew install fzf
 brew install eza # ls
 brew install bat # cat
+brew install uv  # Python tools (ruff, black, djlint, ...) and the pynvim host
 
 # languages support
 # npm -g installs are per Node version under nvm: run these with the Node that
@@ -64,7 +64,6 @@ brew install luarocks
 # luacheck 1.2 is not compatible with Lua 5.5 (brew `lua`); build it for LuaJIT
 brew install luajit
 luarocks --lua-version 5.1 --lua-dir "$(brew --prefix luajit)" install luacheck
-luarocks install lanes
 
 # Rust
 rustup component add rust-analyzer
@@ -105,15 +104,10 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.28
 go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2
 
-### Language server
+### Language server (CLI only: no proto LSP is configured in Neovim)
 go install github.com/bufbuild/buf-language-server/cmd/bufls@latest
 
-
-## Install dependencies $GOPATH is configured in ~/.zshrc
-## export GOPATH=/opt/go
-mkdir /opt/go
-
-# C/C++
+# C/C++ (clangd; add "$(brew --prefix llvm)/bin" to PATH, llvm is keg-only)
 brew install llvm
 
 ## Make this part of env
@@ -124,27 +118,27 @@ brew install llvm
 npm install -g @tailwindcss/language-server
 
 # Nginx
-pip3 install nginxfmt
+uv tool install nginxfmt
 
 # YAML
-go install github.com/google/yamlfmt/cmd/yamlfmt@latest
 brew install yq # conform yaml formatter
 
-# checkhealth
-pip3 install neovim
+# checkhealth (the Python provider is the pynvim host at the end of this file)
 npm i -g neovim
 cargo install tree-sitter-cli
 
 # fonts
 # https://www.nerdfonts.com/font-downloads
-brew tap homebrew/cask-fonts &&
 brew install --cask font-dejavu-sans-mono-nerd-font
 
-# writting
-npm i -g write-good
+# AI (avante.nvim -> Ollama at localhost:11434)
+brew install ollama
+ollama pull qwen2.5-coder:14b
 
-pip3 install codespell
-pip3 install yamllint
+# Writing/lint CLIs (not wired into the Neovim config)
+npm i -g write-good
+uv tool install codespell
+uv tool install yamllint
 
 npm install -g @commitlint/{config-conventional,cli}
 npm install -g commitlint-format-json
