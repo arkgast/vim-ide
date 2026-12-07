@@ -78,6 +78,19 @@ nvim --headless -c "Lazy! sync" -c "qa"  # Install/update plugins
 nvim +checkhealth                         # Verify installation and dependencies
 ```
 
+### Updating Neovim
+
+Neovim is installed with Homebrew (`brew install neovim`, stable releases; the config needs 0.11+).
+
+```bash
+brew upgrade neovim                            # new Neovim release
+nvim --headless -c "Lazy! sync" -c "qa"        # update plugins (rewrites lazy-lock.json; commit it)
+nvim --headless -c "TSUpdateSync" -c "qa"      # rebuild treesitter parsers for the new version
+nvim +checkhealth                              # check providers, LSPs and tools
+```
+
+If an update breaks a plugin, restore the previous plugin versions from the committed `lazy-lock.json` with `nvim --headless -c "Lazy! restore" -c "qa"`.
+
 ### Modifying LSP Configuration
 
 When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:

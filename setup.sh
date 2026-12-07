@@ -18,7 +18,8 @@ brew install jandedobbeleer/oh-my-posh/oh-my-posh
 # install zoxide -> cd
 cargo install zoxide --locked
 
-# Terminal rust programs
+# Neovim (Homebrew stable, 0.11+ required). To update, see "Updating Neovim"
+# in CLAUDE.md: brew upgrade neovim, then sync plugins and parsers.
 brew install neovim
 brew install lua
 
