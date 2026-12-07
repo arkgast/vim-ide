@@ -69,8 +69,13 @@ local function go_organize_imports()
   code_action_organize_imports("gopls")
 end
 
--- Python: Uses Pyright's organize imports command
+-- Python: pyright's organize imports only sorts, so prefer ruff, which also
+-- removes unused imports (conform formatter `ruff_imports`).
 local function py_organize_imports()
+  if vim.fn.executable("ruff") == 1 then
+    require("conform").format({ formatters = { "ruff_imports" }, async = true })
+    return
+  end
   exec_cmd("pyright", {
     command = "pyright.organizeimports",
     arguments = { vim.uri_from_bufnr(0) },

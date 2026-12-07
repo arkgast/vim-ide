@@ -61,6 +61,16 @@ conform.setup({
       args = { "fmt", "--raw", "--" },
       stdin = true,
     },
+    -- Not run on save: used by :OrganizeImports for Python. Removes unused
+    -- imports (F401) and sorts them (I) in one pass, nothing else. Respects
+    -- the project's ruff config (isort settings, per-file-ignores); unsafe
+    -- removals, e.g. re-exports in __init__.py, are skipped.
+    ruff_imports = {
+      command = "ruff",
+      args = { "check", "--fix-only", "--select", "F401,I", "--stdin-filename", "$FILENAME", "-" },
+      stdin = true,
+      cwd = require("conform.util").root_file({ "pyproject.toml", "ruff.toml", ".ruff.toml" }),
+    },
     deno = {
       command = "deno",
       args = { "fmt", "-" },

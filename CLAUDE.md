@@ -37,7 +37,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - `eslint`: vscode-eslint-language-server; defaults (cmd, root detection on eslint config files, `:LspEslintFixAll`) come from nvim-lspconfig's `lsp/eslint.lua`. `format = false` so it never formats.
   - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
-- **Custom commands**: TypeScript and Go have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action)
+- **Custom commands**: TypeScript, Go and Python have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action; Python: ruff CLI via conform, see Organize Imports)
 - **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
 - **Python**: Pyright roots on `manage.py`/`pyproject.toml`/etc.; `before_init` points `python.pythonPath` at the project's `.venv`/`venv` (else `$VIRTUAL_ENV`) so Django and other deps resolve without activating the venv. `ruff` LSP adds lint diagnostics and fixes
 - **Rust**: Enhanced rust-analyzer with `cargo.allFeatures` enabled
@@ -182,7 +182,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 **Supported Languages**:
 - **TypeScript/JavaScript (ts_ls)**: Uses `_typescript.organizeImports` command to sort and remove unused imports
 - **Go (gopls)**: Uses `source.organizeImports` code action to organize imports with goimports logic
-- **Python (pyright)**: Uses `pyright.organizeimports` command to organize Python imports
+- **Python (ruff)**: Removes unused imports (F401) and sorts them (I) via the conform formatter `ruff_imports` (`ruff check --fix-only --select F401,I`), honoring the project's ruff config; falls back to pyright's `pyright.organizeimports` (sort only) when ruff isn't installed
 
 The organize imports function automatically detects the current buffer's filetype and calls the appropriate language server command.
 
@@ -354,4 +354,4 @@ Then `:TSUpdate htmldjango` in Neovim (it also auto-installs the first time a te
 
 - `:checkhealth vim.lsp`: `pyright` and `ruff` should be attached to a `.py` buffer.
 - `import django` shows no "unresolved import" diagnostic. If it does, the venv is not in the detected root.
-- `<leader>oi` organizes imports (pyright); `ga` shows ruff fixes.
+- `<leader>oi` removes unused imports and sorts them (ruff); `ga` shows ruff fixes.
