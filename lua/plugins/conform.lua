@@ -44,16 +44,11 @@ conform.setup({
     -- ["*"] = { "codespell" },
   },
   formatters = {
-    -- Prefer the project's own black (pinned version, same as CI), else the
-    -- global one. Args/cwd come from conform's builtin black definition.
+    -- Python tools prefer the project's venv copy (lua/python_venv.lua), else
+    -- the global one; args/cwd come from conform's builtin definitions.
     black = {
       command = function(_, ctx)
-        local venv = vim.fs.find({ ".venv", "venv" }, { path = ctx.dirname, upward = true, type = "directory" })[1]
-        local local_black = venv and vim.fs.joinpath(venv, "bin", "black")
-        if local_black and vim.fn.executable(local_black) == 1 then
-          return local_black
-        end
-        return "black"
+        return require("python_venv").bin_or_global(ctx.dirname, "black")
       end,
     },
     forge = {
@@ -66,7 +61,9 @@ conform.setup({
     -- the project's ruff config (isort settings, per-file-ignores); unsafe
     -- removals, e.g. re-exports in __init__.py, are skipped.
     ruff_imports = {
-      command = "ruff",
+      command = function(_, ctx)
+        return require("python_venv").bin_or_global(ctx.dirname, "ruff")
+      end,
       args = { "check", "--fix-only", "--select", "F401,I", "--stdin-filename", "$FILENAME", "-" },
       stdin = true,
       cwd = require("conform.util").root_file({ "pyproject.toml", "ruff.toml", ".ruff.toml" }),

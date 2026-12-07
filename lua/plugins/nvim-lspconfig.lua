@@ -72,7 +72,8 @@ end
 -- Python: pyright's organize imports only sorts, so prefer ruff, which also
 -- removes unused imports (conform formatter `ruff_imports`).
 local function py_organize_imports()
-  if vim.fn.executable("ruff") == 1 then
+  local ruff = require("python_venv").bin_or_global(vim.fn.expand("%:p:h"), "ruff")
+  if vim.fn.executable(ruff) == 1 then
     require("conform").format({ formatters = { "ruff_imports" }, async = true })
     return
   end
@@ -428,25 +429,6 @@ local py_root_markers = {
   ".git",
 }
 
--- Interpreter pyright should resolve imports against: the project's own
--- virtualenv (.venv from uv/poetry, or venv), else an activated $VIRTUAL_ENV.
--- Without this pyright uses the first `python` on PATH and reports every
--- third-party import (django, ...) as unresolved.
-local function python_path(root)
-  if root then
-    for _, venv in ipairs({ ".venv", "venv" }) do
-      local py = vim.fs.joinpath(root, venv, "bin", "python")
-      if vim.fn.executable(py) == 1 then
-        return py
-      end
-    end
-  end
-  local active = vim.env.VIRTUAL_ENV
-  if active and vim.fn.executable(active .. "/bin/python") == 1 then
-    return active .. "/bin/python"
-  end
-end
-
 vim.lsp.config.pyright = {
   capabilities = capabilities,
   cmd = { "pyright-langserver", "--stdio" },
@@ -455,7 +437,9 @@ vim.lsp.config.pyright = {
   before_init = function(_, config)
     -- Assign in place (client.settings is this same table) and always assign,
     -- so a path found for one project never leaks into the next.
-    config.settings.python.pythonPath = python_path(config.root_dir)
+    -- Without a pythonPath pyright uses the first `python` on PATH and
+    -- reports every third-party import (django, ...) as unresolved.
+    config.settings.python.pythonPath = require("python_venv").python(config.root_dir)
   end,
   commands = {
     OrganizeImports = {
@@ -486,7 +470,11 @@ vim.lsp.config.pyright = {
 -- to pyright.
 vim.lsp.config.ruff = {
   capabilities = capabilities,
-  cmd = { "ruff", "server" },
+  -- The project's own ruff (pinned version) when its venv has one.
+  cmd = function(dispatchers, config)
+    local ruff = require("python_venv").bin_or_global(config.root_dir, "ruff")
+    return vim.lsp.rpc.start({ ruff, "server" }, dispatchers, { cwd = config.root_dir })
+  end,
   root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", unpack(py_root_markers) },
   workspace_required = true,
   filetypes = { "python" },
