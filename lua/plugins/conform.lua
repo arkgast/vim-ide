@@ -29,7 +29,8 @@ conform.setup({
   format_after_save = format_after_save,
   formatters_by_ft = {
     lua = { "stylua" },
-    go = { "gofmt" },
+    -- goimports adds/removes imports, gofumpt matches gopls (gofumpt = true)
+    go = { "goimports", "gofumpt" },
     rust = { "rustfmt" },
     python = { "black" },
     htmldjango = { "djlint" },

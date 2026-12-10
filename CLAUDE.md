@@ -37,11 +37,11 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - `eslint`: vscode-eslint-language-server; defaults (cmd, root detection on eslint config files, `:LspEslintFixAll`) come from nvim-lspconfig's `lsp/eslint.lua`. `format = false` so it never formats.
   - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
-- **Custom commands**: TypeScript, Go and Python have custom `:OrganizeImports` commands (TS: ts_ls private command; tsgo/denols via `source.organizeImports` code action; Python: ruff CLI via conform, see Organize Imports)
+- **Custom commands**: a single global `:OrganizeImports` command dispatches on filetype for TypeScript, Go and Python (TS: ts_ls private command; tsgo/denols/gopls via `source.organizeImports` code action; Python: ruff CLI via conform, see Organize Imports). Server configs carry no `commands` table: in `vim.lsp.config` that field only handles server-issued commands
 - **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
 - **Python**: Pyright roots on `manage.py`/`pyproject.toml`/etc.; `before_init` points `python.pythonPath` at the project's `.venv`/`venv` (else `$VIRTUAL_ENV`) so Django and other deps resolve without activating the venv. `ruff` LSP adds lint diagnostics and fixes. `lua/python_venv.lua` is the shared lookup: the project venv's copy of python/ruff/black wins over the global one (pyright, ruff LSP, conform black and `ruff_imports`)
 - **Rust**: rust-analyzer is configured by rustaceanvim, not here (see Rust Development)
-- **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`
+- **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`; `gofumpt = true` and staticcheck enabled (see Go Development)
 - **Solidity**: Configured for both Hardhat and Foundry projects
 - **C/C++**: clangd configured to detect `compile_commands.json`, `compile_flags.txt`
 - **Server activation**: All servers are enabled via `vim.lsp.enable()` call at the end of the file
@@ -50,7 +50,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 
 ### Formatting & Linting
 
-- **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
+- **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Go runs `goimports` then `gofumpt` (same style as gopls' `gofumpt = true`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
 - **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer, so it's not in nvim-lint either. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo.
 - **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
@@ -63,7 +63,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Auto-tagging for HTML/JSX files
   - Treesitter-based folding (files >100 KB skip highlighting and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
-- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript
+- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript and nvim-dap-go (Delve) for Go
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
 - **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer
@@ -313,6 +313,45 @@ Solana CLI:
 Installed via `setup.sh`:
 - Solana CLI from `release.anza.xyz` (Anza fork — current upstream)
 - Anchor via `avm` (Anchor Version Manager); `avm install latest && avm use latest`
+
+## Go Development
+
+Tooling: gopls (LSP, staticcheck, inlay hints, codelenses), golangci-lint (nvim-lint), goimports + gofumpt (conform, on save), Delve via nvim-dap-go (debugging), treesitter `go`, `gomod`, `gowork`, `gosum`, `gotmpl` parsers.
+
+### Machine setup
+
+Go comes from Homebrew only (`brew install go`; oh-my-posh depends on it, so it can't be uninstalled anyway). Do not also install the go.dev `.pkg`: it goes to `/usr/local/go`, comes first on PATH and shadows the newer Homebrew Go. `which -a go` should list only `/opt/homebrew/bin/go`.
+
+Tools are installed with `go install` (see setup.sh) into `$(go env GOPATH)/bin` (`~/go/bin`), which must be on PATH:
+
+```bash
+go install golang.org/x/tools/gopls@latest
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
+go install golang.org/x/tools/cmd/goimports@latest
+go install mvdan.cc/gofumpt@latest
+go install github.com/go-delve/delve/cmd/dlv@latest
+```
+
+To update a tool, re-run its line. To remove one, delete the binary (`rm ~/go/bin/<tool>`); there is no uninstall command. After a Go upgrade, re-run all of them so they are built with the new Go.
+
+### Behavior
+
+- gopls attaches inside a `go.work` / `go.mod` / `.git` root (`workspace_required`), not to loose `.go` files.
+- Save runs goimports (adds/removes imports) then gofumpt. The first save in a session can exceed the 200 ms sync budget while goimports warms up; conform then switches Go to format-after-save for the rest of the session.
+- `<leader>oi` organizes imports through gopls.
+
+### Debugging (nvim-dap-go)
+
+Loads on the first Go buffer. Uses the general DAP keymaps (`<leader>b` breakpoint, `<leader>dc` continue/start, `<leader>dss`/`dsi`/`dso` step over/into/out, `<leader>dr` REPL, `<leader>dl` run last); `<leader>dc` offers the launch configs (debug file, package, test, attach to process, with arguments...). Go buffers also get:
+
+- `<leader>dt`: Debug the Go test under the cursor
+- `<leader>dT`: Debug the last Go test again
+
+### Verifying
+
+- `:checkhealth vim.lsp`: `gopls` attached to a `.go` buffer.
+- Saving a file with a missing import adds it.
+- `:lua print(require("dap").adapters.go ~= nil)` prints `true` in a Go buffer.
 
 ## Python / Django Development
 

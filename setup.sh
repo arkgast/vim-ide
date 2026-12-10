@@ -7,7 +7,7 @@ brew install mongodb-database-tools
 brew upgrade mongodb-database-tools
 
 # Toolchains installed manually:
-#   Node via nvm (https://github.com/nvm-sh/nvm), Go (https://go.dev/dl),
+#   Node via nvm (https://github.com/nvm-sh/nvm),
 #   .NET SDK for csharp-ls (https://dotnet.microsoft.com/download)
 # Rust
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
@@ -97,10 +97,20 @@ uv tool install black
 uv tool install djlint
 
 # Go
+# Homebrew's Go only (oh-my-posh depends on it too). Don't also install the
+# go.dev .pkg: it lands in /usr/local/go, shadows this one on PATH and gets old.
+# `go install` puts binaries in $(go env GOPATH)/bin (~/go/bin), which must be
+# on PATH; rebuild them after a major Go upgrade by re-running these lines.
+brew install go
 ## Language Server
 go install golang.org/x/tools/gopls@latest
 ## Linter
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
+## Formatters (conform: goimports, then gofumpt)
+go install golang.org/x/tools/cmd/goimports@latest
+go install mvdan.cc/gofumpt@latest
+## Debugger (nvim-dap-go)
+go install github.com/go-delve/delve/cmd/dlv@latest
 
 ## Protobuf
 

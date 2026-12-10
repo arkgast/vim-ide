@@ -246,12 +246,6 @@ end, {
 vim.lsp.config.ts_ls = {
   capabilities = capabilities,
   cmd = { "typescript-language-server", "--stdio" },
-  commands = {
-    OrganizeImports = {
-      ts_organize_imports,
-      description = "Organize TypeScript/JavaScript Imports",
-    },
-  },
   root_dir = ts_root_dir("ts_ls"),
   workspace_required = true,
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
@@ -408,12 +402,6 @@ vim.lsp.config.gopls = {
       },
     },
   },
-  commands = {
-    OrganizeImports = {
-      go_organize_imports,
-      description = "Organize Go Imports",
-    },
-  },
   filetypes = { "go", "gomod", "gowork", "gotmpl" },
 }
 
@@ -441,12 +429,6 @@ vim.lsp.config.pyright = {
     -- reports every third-party import (django, ...) as unresolved.
     config.settings.python.pythonPath = require("python_venv").python(config.root_dir)
   end,
-  commands = {
-    OrganizeImports = {
-      py_organize_imports,
-      description = "Organize Python Imports",
-    },
-  },
   filetypes = { "python" },
   settings = {
     python = {
