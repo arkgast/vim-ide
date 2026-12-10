@@ -7,6 +7,9 @@ require("neotest").setup({
     require("neotest-vitest"),
     require("rustaceanvim.neotest"),
     require("neotest-plenary"),
+    -- gotestsum writes the JSON results to a file, which is more reliable than
+    -- parsing `go test -json` from stdout
+    require("neotest-golang")({ runner = "gotestsum" }),
   },
   status = { virtual_text = true },
   output = { open_on_run = true },

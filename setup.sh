@@ -64,10 +64,10 @@ npm install @nomicfoundation/solidity-language-server -g
 # Lua
 brew install lua-language-server
 brew install stylua
-brew install luarocks
-# luacheck 1.2 is not compatible with Lua 5.5 (brew `lua`); build it for LuaJIT
-brew install luajit
-luarocks --lua-version 5.1 --lua-dir "$(brew --prefix luajit)" install luacheck
+# Homebrew's bottle, not `luarocks install luacheck`: luarocks builds it for
+# brew `lua` (5.5), where luacheck 1.2.0 crashes ("attempt to assign to const
+# variable"); the bottle is patched for it.
+brew install luacheck
 
 # Rust
 rustup component add rust-analyzer
@@ -111,6 +111,8 @@ go install golang.org/x/tools/cmd/goimports@latest
 go install mvdan.cc/gofumpt@latest
 ## Debugger (nvim-dap-go)
 go install github.com/go-delve/delve/cmd/dlv@latest
+## Test runner for neotest-golang
+go install gotest.tools/gotestsum@latest
 
 ## Protobuf
 

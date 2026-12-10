@@ -51,7 +51,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 ### Formatting & Linting
 
 - **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Go runs `goimports` then `gofumpt` (same style as gopls' `gofumpt = true`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer, so it's not in nvim-lint either. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo.
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer, so it's not in nvim-lint either. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
 - **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
 ### Key Features
@@ -316,7 +316,7 @@ Installed via `setup.sh`:
 
 ## Go Development
 
-Tooling: gopls (LSP, staticcheck, inlay hints, codelenses), golangci-lint (nvim-lint), goimports + gofumpt (conform, on save), Delve via nvim-dap-go (debugging), treesitter `go`, `gomod`, `gowork`, `gosum`, `gotmpl` parsers.
+Tooling: gopls (LSP, staticcheck, inlay hints, codelenses), golangci-lint (nvim-lint), goimports + gofumpt (conform, on save), Delve via nvim-dap-go (debugging), neotest-golang + gotestsum (tests), treesitter `go`, `gomod`, `gowork`, `gosum`, `gotmpl` parsers.
 
 ### Machine setup
 
@@ -330,6 +330,7 @@ go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
 go install golang.org/x/tools/cmd/goimports@latest
 go install mvdan.cc/gofumpt@latest
 go install github.com/go-delve/delve/cmd/dlv@latest
+go install gotest.tools/gotestsum@latest   # also run by neotest-golang's lazy build hook
 ```
 
 To update a tool, re-run its line. To remove one, delete the binary (`rm ~/go/bin/<tool>`); there is no uninstall command. After a Go upgrade, re-run all of them so they are built with the new Go.
@@ -347,11 +348,18 @@ Loads on the first Go buffer. Uses the general DAP keymaps (`<leader>b` breakpoi
 - `<leader>dt`: Debug the Go test under the cursor
 - `<leader>dT`: Debug the last Go test again
 
+### Tests (neotest-golang)
+
+The general neotest keymaps work in Go test files: `<leader>Tt` nearest test, `<leader>Tf` file, `<leader>Td` debug nearest (via nvim-dap-go), `<leader>Ts` summary, `<leader>To` output. Tests run through `gotestsum` (`runner = "gotestsum"`), which writes JSON results to a file instead of stdout, avoiding the flaky parsing of `go test -json`.
+
+neotest-golang is pinned to v1 (`version = "^1"`): v2 requires the Go parser from nvim-treesitter's `main` branch, and its queries fail to parse against the frozen `master` branch this config uses, so no tests are discovered. Lift the pin when treesitter moves to `main`.
+
 ### Verifying
 
 - `:checkhealth vim.lsp`: `gopls` attached to a `.go` buffer.
 - Saving a file with a missing import adds it.
 - `:lua print(require("dap").adapters.go ~= nil)` prints `true` in a Go buffer.
+- `<leader>Tf` in a `_test.go` file marks each test passed/failed.
 
 ## Python / Django Development
 
