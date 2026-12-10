@@ -63,12 +63,14 @@ map("n", "<leader>xx", function()
   trouble.open()
 end)
 
+-- Trouble v3 has one "diagnostics" mode; the v2 workspace_/document_
+-- names only print "Invalid mode". A buffer filter gives the document view.
 map("n", "<leader>xw", function()
-  trouble.open("workspace_diagnostics")
+  trouble.open("diagnostics")
 end)
 
 map("n", "<leader>xd", function()
-  trouble.open("document_diagnostics")
+  trouble.open({ mode = "diagnostics", filter = { buf = 0 } })
 end)
 
 map("n", "<leader>xq", function()

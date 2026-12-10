@@ -9,7 +9,6 @@ map("v", ";", ":", { noremap = true })
 
 map("n", "<Leader>w", ":write<CR>", { noremap = true })
 map("n", "<Leader>q", ":quit<CR>", { noremap = true })
-map("n", "<Leader>x", ":xit<CR>", { noremap = true })
 
 map("n", "<C-s>", "<C-w>vnew", opts)
 map("n", "<C-t>", ":tabnew<CR>", opts)
@@ -37,12 +36,11 @@ map("n", "<C-k>", navigate("TmuxNavigateUp", "-U"), opts)
 map("n", "<C-l>", navigate("TmuxNavigateRight", "-R"), opts)
 map("n", "<C-\\>", navigate("TmuxNavigatePrevious", "-l"), opts)
 
--- git
-map("n", "<leader>g", ":Git<CR>", opts)
-map("n", "<leader>d", ":Gvdiffsplit<CR>", opts)
-
-map("n", "<leader>dp", ":diffput<SPACE>", opts)
-map("n", "<leader>dg", ":diffget<SPACE>", opts)
+-- git (<leader>g is a prefix only; <leader>d belongs to the debugger).
+-- In diff windows use the builtins: dp (put), do (get); in a 3-way
+-- :Gvdiffsplit! merge, fugitive's d2o / d3o take ours / theirs.
+map("n", "<leader>gs", ":Git<CR>", { noremap = true, silent = true, desc = "Git status (fugitive)" })
+map("n", "<leader>gv", ":Gvdiffsplit<CR>", { noremap = true, silent = true, desc = "Git diff split (fugitive)" })
 
 -- diagnostics
 map("n", "<leader>e", dgs.open_float, opts)
@@ -59,7 +57,7 @@ map("n", "<leader>m", ":ZenMode<CR>", opts)
 -- telescope
 map("n", "<C-p>", ":Telescope fd<CR>", opts)
 map("n", "<C-f>", ":Telescope live_grep<CR>", opts)
-map("n", "<C-R>", ":Telescope lsp_references<CR>", opts)
+-- No <C-r> mapping: that is Vim's redo. References: gr (LSP), gR (Trouble).
 
 -- session manager (uppercase S to avoid clash with treesitter swap mappings on <leader>s)
 map("n", "<leader>Sl", ":SessionManager load_last_session<CR>", opts)

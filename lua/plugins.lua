@@ -598,7 +598,7 @@ require("lazy").setup({
   {
     "stevearc/aerial.nvim",
     cmd = { "AerialToggle", "AerialOpen", "AerialNext", "AerialPrev" },
-    keys = { { "<leader>a", desc = "Toggle aerial outline" } },
+    keys = { { "<leader>to", desc = "Toggle outline (aerial)" } },
     dependencies = {
       "nvim-treesitter/nvim-treesitter",
       "nvim-tree/nvim-web-devicons",

@@ -109,6 +109,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 ## Important Configuration Details
 
 - **Leader key**: Space (`<Space>`)
+- **Keymaps**: the user-facing keybinding reference for debugging, git, Go and the rest lives in `README.md`; keep it in sync when changing mappings. Never map a key that is also the start of longer mappings (e.g. `<leader>g` and `<leader>gd`): Neovim waits `timeoutlen`, then runs the short one. `<leader>d` (debug), `<leader>g` (git), `<leader>a` (Avante) and `<leader>x` (Trouble) are prefixes only, and `<C-r>` stays Vim's redo. Check with a headless dump of `nvim_get_keymap` that no `<leader>` lhs is a prefix of another.
 - **Diagnostic displays**: Virtual text is disabled; diagnostics appear in floating windows on CursorHold
 - **Undo persistence**: Stored in `~/.config/nvim/undodir`
 - **Tab width**: Default 2 spaces (4 for Solidity, C#, Java, Python, Rust, PHP). Nginx and Make use literal tabs (`noexpandtab`) with width 4. Python uses Vim's built-in indent (treesitter indent is disabled for it) with `g.python_indent` set to black style: one shiftwidth inside brackets, closing bracket aligned with the line that opened it.
@@ -343,14 +344,11 @@ To update a tool, re-run its line. To remove one, delete the binary (`rm ~/go/bi
 
 ### Debugging (nvim-dap-go)
 
-Loads on the first Go buffer. Uses the general DAP keymaps (`<leader>b` breakpoint, `<leader>dc` continue/start, `<leader>dss`/`dsi`/`dso` step over/into/out, `<leader>dr` REPL, `<leader>dl` run last); `<leader>dc` offers the launch configs (debug file, package, test, attach to process, with arguments...). Go buffers also get:
-
-- `<leader>dt`: Debug the Go test under the cursor
-- `<leader>dT`: Debug the last Go test again
+`lua/plugins/dap-go.lua`, loaded on the first Go buffer. Registers the `go` adapter (Delve from PATH) and its launch configs; adds buffer-local `<leader>dt`/`<leader>dT` (debug nearest/last test). Keys: see `README.md`.
 
 ### Tests (neotest-golang)
 
-The general neotest keymaps work in Go test files: `<leader>Tt` nearest test, `<leader>Tf` file, `<leader>Td` debug nearest (via nvim-dap-go), `<leader>Ts` summary, `<leader>To` output. Tests run through `gotestsum` (`runner = "gotestsum"`), which writes JSON results to a file instead of stdout, avoiding the flaky parsing of `go test -json`.
+Tests run through `gotestsum` (`runner = "gotestsum"`), which writes JSON results to a file instead of stdout, avoiding the flaky parsing of `go test -json`.
 
 neotest-golang is pinned to v1 (`version = "^1"`): v2 requires the Go parser from nvim-treesitter's `main` branch, and its queries fail to parse against the frozen `master` branch this config uses, so no tests are discovered. Lift the pin when treesitter moves to `main`.
 
