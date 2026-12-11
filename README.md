@@ -108,5 +108,6 @@ nvim main.go
 
 - Run: `:!go run .`
 - Test: open a `_test.go` file, `<leader>Tf`
-- Debug: `<leader>db` on a line, then `<leader>dc` → **Debug**; step with `<leader>dn` / `<leader>di` / `<leader>do`
+- Debug: `<leader>db` on a line, then `<leader>dc` → **Debug main package** (works from any file; asks which when there are several); step with `<leader>dn` / `<leader>di` / `<leader>do`
+- Nothing happens? Read the error with `:Noice history` (errors stay on screen 10 s)
 - Debug a test: cursor in the test, `<leader>dt`

@@ -1,7 +1,8 @@
 require("notify").setup({
   timeout = 2500,
   max_width = 80,
-  render = "compact",
+  -- wrap long messages (e.g. DAP launch errors) instead of cutting them at max_width
+  render = "wrapped-compact",
   stages = "fade",
 })
 vim.notify = require("notify")
@@ -25,6 +26,14 @@ require("noice").setup({
     lsp_doc_border = true,
   },
   routes = {
+    -- Errors stay 10 s instead of 2: vim.notify goes through noice, not
+    -- :messages, so a fast fade makes a failure (e.g. "DAP: Error on launch")
+    -- look like nothing happened. Older ones: :Noice history / :Noice errors.
+    {
+      filter = { event = "notify", kind = "error" },
+      view = "notify",
+      opts = { timeout = 10000 },
+    },
     -- pyright reports "Analyzing…" progress after nearly every keystroke;
     -- keep progress for slower, rarer work (rust-analyzer indexing, etc.).
     {

@@ -346,6 +346,8 @@ To update a tool, re-run its line. To remove one, delete the binary (`rm ~/go/bi
 
 `lua/plugins/dap-go.lua`, loaded on the first Go buffer. Registers the `go` adapter (Delve from PATH) and its launch configs; adds buffer-local `<leader>dt`/`<leader>dT` (debug nearest/last test). Keys: see `README.md`.
 
+It also puts a **Debug main package** config first: dap-go's own "Debug" builds the *current file* and fails ("Failed to launch") from any file outside `package main`; this one finds the module's main packages with `go list` (asking which when there are several, e.g. `cmd/api`, `cmd/worker`), so it works from any file. Launch errors are notifications, not `:messages`: a noice route keeps errors 10 s and wraps them; older ones are in `:Noice history`.
+
 ### Tests (neotest-golang)
 
 Tests run through `gotestsum` (`runner = "gotestsum"`), which writes JSON results to a file instead of stdout, avoiding the flaky parsing of `go test -json`.
