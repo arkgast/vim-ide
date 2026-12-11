@@ -6,4 +6,4 @@ require("nvim-highlight-colors").setup({
   virtual_symbol = "■",
 })
 
-vim.keymap.set("n", "<leader>tc", "<cmd>HighlightColors Toggle<cr>", { desc = "Toggle color preview" })
+vim.keymap.set("n", "<leader>Tc", "<cmd>HighlightColors Toggle<cr>", { desc = "Toggle color preview" })

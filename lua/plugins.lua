@@ -492,7 +492,7 @@ require("lazy").setup({
         end,
       },
     },
-    keys = { { "<leader>T", desc = "Test" } },
+    keys = { { "<leader>t", desc = "Test" } },
     config = function()
       require("plugins.neotest")
     end,
@@ -600,7 +600,7 @@ require("lazy").setup({
   {
     "stevearc/aerial.nvim",
     cmd = { "AerialToggle", "AerialOpen", "AerialNext", "AerialPrev" },
-    keys = { { "<leader>to", desc = "Toggle outline (aerial)" } },
+    keys = { { "<leader>To", desc = "Toggle outline (aerial)" } },
     dependencies = {
       "nvim-treesitter/nvim-treesitter",
       "nvim-tree/nvim-web-devicons",

@@ -26,17 +26,17 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>dX` | Clear all breakpoints |
 | `<leader>dt` / `<leader>dT` | Debug nearest / last Go test (Go buffers) |
 
-### Tests (`<leader>T`, neotest)
+### Tests (`<leader>t`, neotest)
 
 | Keys | Action |
 |---|---|
-| `<leader>Tt` | Run nearest test |
-| `<leader>Tf` | Run the file's tests |
-| `<leader>Td` | Debug nearest test |
-| `<leader>Ts` | Toggle test summary |
-| `<leader>To` / `<leader>TO` | Test output / toggle output panel |
-| `<leader>Tw` | Re-run the file's tests on save |
-| `<leader>Tx` | Stop running tests |
+| `<leader>tt` | Run nearest test |
+| `<leader>tf` | Run the file's tests |
+| `<leader>td` | Debug nearest test |
+| `<leader>ts` | Toggle test summary |
+| `<leader>to` / `<leader>tO` | Test output / toggle output panel |
+| `<leader>tw` | Re-run the file's tests on save |
+| `<leader>tx` | Stop running tests |
 
 Adapters: Jest, Vitest, Rust, plenary and Go (gotestsum).
 
@@ -69,7 +69,7 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 | `<leader>rn` | Rename |
 | `<leader>oi` | Organize imports |
 | `<leader>=` | Format buffer |
-| `<leader>th` | Toggle inlay hints |
+| `<leader>Th` | Toggle inlay hints |
 | `<leader>cl` / `<leader>cL` | Run codelens / toggle codelens |
 | `<leader>e` / `<leader>l` | Diagnostic float / loclist |
 | `[d` / `]d` | Previous / next diagnostic |
@@ -89,7 +89,7 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 | `<leader>w` / `<leader>q` | Write / quit (save and quit: `ZZ`) |
 | `<C-p>` / `<C-f>` | Find file / live grep (Telescope) |
 | `<C-n>` / `<leader>n` | Toggle file tree / reveal current file |
-| `<leader>to` | Toggle symbol outline (aerial) |
+| `<leader>To` | Toggle symbol outline (aerial) |
 | `<leader>a…` | Avante (AI) |
 | `<leader>u` | Undo tree (Mundo) |
 | `<leader>m` | Zen mode |
@@ -107,7 +107,7 @@ nvim main.go
 ```
 
 - Run: `:!go run .`
-- Test: open a `_test.go` file, `<leader>Tf`
+- Test: open a `_test.go` file, `<leader>tf`
 - Debug: `<leader>db` on a line, then `<leader>dc` → **Debug main package** (works from any file; asks which when there are several); step with `<leader>dn` / `<leader>di` / `<leader>do`
 - Nothing happens? Read the error with `:Noice history` (errors stay on screen 10 s)
 - Debug a test: cursor in the test, `<leader>dt`

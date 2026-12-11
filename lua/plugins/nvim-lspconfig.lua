@@ -117,7 +117,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- Enable completion triggered by <c-x><c-o>
     vim.bo[bufnr].omnifunc = "v:lua.vim.lsp.omnifunc"
 
-    -- Inlay hints: initialize disabled; toggle per-buffer with <leader>th
+    -- Inlay hints: initialize disabled; toggle per-buffer with <leader>Th
     if client and client:supports_method("textDocument/inlayHint") then
       vim.lsp.inlay_hint.enable(false, { bufnr = bufnr })
     end
@@ -146,7 +146,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     end, opts)
 
     -- Inlay hints toggle
-    map("n", "<leader>th", function()
+    map("n", "<leader>Th", function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
     end, opts)
 

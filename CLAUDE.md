@@ -171,9 +171,9 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 - `]d`: Go to next diagnostic
 
 ### Inlay Hints
-- `<leader>th`: Toggle inlay hints for current buffer
+- `<leader>Th`: Toggle inlay hints for current buffer
 
-**Note**: Inlay hints are initialized but disabled by default when an LSP server attaches. Use `<leader>th` to toggle them on/off. Supported servers include:
+**Note**: Inlay hints are initialized but disabled by default when an LSP server attaches. Use `<leader>Th` to toggle them on/off. Supported servers include:
 - **TypeScript/JavaScript (ts_ls)**: Parameter names, types, return types, enum values, property types, variable types
 - **Deno (denols)**: Parameter names, types, return types, enum values, property types, variable types
 - **Go (gopls)**: Variable types, literal field names, literal types, constant values, type parameters, parameter names, range variable types
@@ -359,7 +359,7 @@ neotest-golang is pinned to v1 (`version = "^1"`): v2 requires the Go parser fro
 - `:checkhealth vim.lsp`: `gopls` attached to a `.go` buffer.
 - Saving a file with a missing import adds it.
 - `:lua print(require("dap").adapters.go ~= nil)` prints `true` in a Go buffer.
-- `<leader>Tf` in a `_test.go` file marks each test passed/failed.
+- `<leader>tf` in a `_test.go` file marks each test passed/failed.
 
 ## Python / Django Development
 
