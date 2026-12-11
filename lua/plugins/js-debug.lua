@@ -1,43 +1,40 @@
-local lazypath = vim.fn.stdpath("data") .. "/lazy"
-local js_debug_path = lazypath .. "/vscode-js-debug"
-local log_path = vim.fn.stdpath("data") .. "/dap_vscode_js.log"
+-- JavaScript/TypeScript debugging with Microsoft's js-debug, run as a
+-- standalone DAP server (built by lazy, see plugins.lua). nvim-dap starts it
+-- on a free port and handles the child sessions it opens for each process.
+-- Node 22.18+ runs .ts files natively (type stripping), so "Launch file" works
+-- for TypeScript too; enums and namespaces need --experimental-transform-types.
+local dap = require("dap")
 
-require("dap-vscode-js").setup({
-  node_path = "node",
-  debugger_path = js_debug_path,
-  -- debugger_cmd = { "js-debug-adapter" },
-  -- adapters = { "pwa-node" },
-  log_file_path = log_path, -- Path for file logging (optional)
-  log_file_level = 0,
-  log_console_level = vim.log.levels.ERROR,
-})
+local server = vim.fn.stdpath("data") .. "/lazy/vscode-js-debug/dist/src/dapDebugServer.js"
 
-for _, language in ipairs({
-  "javascript",
-  "javascriptreact",
-  "typescript",
-  "typescriptreact",
-}) do
-  require("dap").configurations[language] = {
-    {
-      type = "pwa-node",
-      request = "launch",
-      name = "Launch file",
-      program = "${file}",
-      cwd = vim.fn.getcwd(),
-      sourceMaps = true,
-      protocol = "inspector",
-      console = "integratedTerminal",
-    },
-    {
-      type = "pwa-node",
-      request = "attach",
-      name = "Attach to process",
-      processId = "${command:PickProcess}",
-      cwd = vim.fn.getcwd(),
-      sourceMaps = true,
-      protocol = "inspector",
-      console = "integratedTerminal",
-    },
-  }
+dap.adapters["pwa-node"] = {
+  type = "server",
+  host = "localhost",
+  port = "${port}",
+  executable = { command = "node", args = { server, "${port}" } },
+}
+
+local configs = {
+  {
+    type = "pwa-node",
+    request = "launch",
+    name = "Launch file",
+    program = "${file}",
+    cwd = "${workspaceFolder}",
+    sourceMaps = true,
+    skipFiles = { "<node_internals>/**" },
+  },
+  {
+    type = "pwa-node",
+    request = "attach",
+    name = "Attach to process",
+    processId = require("dap.utils").pick_process,
+    cwd = "${workspaceFolder}",
+    sourceMaps = true,
+    skipFiles = { "<node_internals>/**" },
+  },
+}
+
+for _, language in ipairs({ "javascript", "javascriptreact", "typescript", "typescriptreact" }) do
+  dap.configurations[language] = configs
 end

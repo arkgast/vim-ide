@@ -132,12 +132,28 @@ require("lazy").setup({
 
   -- debug
   {
-    "mxsdev/nvim-dap-vscode-js",
-    dependencies = { "mfussenegger/nvim-dap" },
-  },
-  {
+    -- Microsoft's JS debugger, built as a standalone DAP server
+    -- (dist/src/dapDebugServer.js) that nvim-dap starts directly.
+    -- Releases only: main can break the build.
     "microsoft/vscode-js-debug",
-    build = "npm install --legacy-peer-deps && npx gulp vsDebugServerBundle && mv dist out",
+    version = "^1",
+    dependencies = { "mfussenegger/nvim-dap" },
+    ft = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
+    -- A function, not a string: string builds are killed after 120 s.
+    -- npm ci keeps package-lock.json untouched (a modified lockfile blocks
+    -- updates); Playwright's browsers are only for js-debug's own tests.
+    build = function(plugin)
+      local opts = { cwd = plugin.dir, env = { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1" } }
+      for _, cmd in ipairs({
+        { "npm", "ci", "--legacy-peer-deps" },
+        { "npx", "gulp", "dapDebugServer" },
+      }) do
+        local res = vim.system(cmd, opts):wait()
+        if res.code ~= 0 then
+          error(table.concat(cmd, " ") .. " failed:\n" .. (res.stderr or ""))
+        end
+      end
+    end,
     config = function()
       require("plugins.js-debug")
     end,

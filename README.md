@@ -99,6 +99,12 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 
 Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE.md`.
 
+## JavaScript / TypeScript debugging
+
+- Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (works for `.js` and `.ts`)
+- Debug a running app: start it with `node --inspect app.js`, then `<leader>dc` → **Attach to process**
+- Debug a Jest/Vitest test: cursor in the test, `<leader>td`
+
 ## Go quick start
 
 ```bash

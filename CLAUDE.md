@@ -315,6 +315,15 @@ Installed via `setup.sh`:
 - Solana CLI from `release.anza.xyz` (Anza fork — current upstream)
 - Anchor via `avm` (Anchor Version Manager); `avm install latest && avm use latest`
 
+## JavaScript / TypeScript Debugging
+
+`lua/plugins/js-debug.lua`, loaded on the first JS/TS buffer. Microsoft's js-debug (`microsoft/vscode-js-debug`, releases only via `version = "^1"`) is built by lazy as a standalone DAP server, `dist/src/dapDebugServer.js` (`npx gulp dapDebugServer`). nvim-dap starts it as a `server` adapter on a free port (`port = "${port}"`) and handles the child session js-debug opens for each Node process; no bridge plugin (the old nvim-dap-vscode-js is unmaintained and broke with current nvim-dap: "adapter.port is required").
+
+- Configs: **Launch file** (`${file}`, cwd `${workspaceFolder}`) and **Attach to process** (pick a process started with `node --inspect`).
+- TypeScript: Node 22.18+ strips types natively, so **Launch file** runs `.ts` files with line numbers intact; enums/namespaces need `--experimental-transform-types`.
+- The build is a Lua function, not a string: string builds are killed after 120 s and this one takes about 4 min. It uses `npm ci` (a build that rewrites `package-lock.json` blocks later plugin updates) and sets `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` (the browsers are only for js-debug's own tests). If the build ever fails, delete `~/.local/share/nvim/lazy/vscode-js-debug` and run `:Lazy install`.
+- neotest's Jest/Vitest adapters debug tests (`<leader>td`) through the same `pwa-node` adapter.
+
 ## Go Development
 
 Tooling: gopls (LSP, staticcheck, inlay hints, codelenses), golangci-lint (nvim-lint), goimports + gofumpt (conform, on save), Delve via nvim-dap-go (debugging), neotest-golang + gotestsum (tests), treesitter `go`, `gomod`, `gowork`, `gosum`, `gotmpl` parsers.

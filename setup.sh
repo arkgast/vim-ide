@@ -48,6 +48,9 @@ npm i -g @typescript/native-preview
 # ESLint language server (vscode-eslint-language-server). ESLint itself and its
 # config come from each project.
 npm i -g vscode-langservers-extracted
+# JS/TS debugger: nothing to install here. lazy.nvim builds Microsoft's
+# js-debug (lua/plugins.lua) with npm on first install (~4 min); it then runs
+# on the default Node. Node 22.18+ is needed to debug .ts files directly.
 npm install -g @fsouza/prettierd prettier
 
 ## Deno (denols, deno fmt/lint)
