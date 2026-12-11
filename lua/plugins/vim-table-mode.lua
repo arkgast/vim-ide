@@ -1,6 +1,5 @@
-vim.g.table_mode_corner = "|"
-vim.g.table_mode_disable_mappings = 1
-
+-- Options (and disabling the plugin's own maps) are set in the spec's `init`
+-- in plugins.lua: they must exist before the plugin loads.
 local function install_maps(buf)
   vim.keymap.set("n", "<leader>Mt", "<cmd>TableModeToggle<cr>", { buffer = buf, silent = true, desc = "Toggle table mode" })
   vim.keymap.set("n", "<leader>Mr", "<cmd>TableModeRealign<cr>", { buffer = buf, silent = true, desc = "Realign table" })

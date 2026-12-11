@@ -595,6 +595,13 @@ require("lazy").setup({
   {
     "dhruvasagar/vim-table-mode",
     ft = "markdown",
+    -- before the plugin loads, or its global <leader>t* maps (tt = Tableize,
+    -- tm = toggle) win over the test keys; ours are in vim-table-mode.lua
+    init = function()
+      vim.g.table_mode_corner = "|"
+      vim.g.table_mode_disable_mappings = 1
+      vim.g.table_mode_disable_tableize_mappings = 1
+    end,
     cmd = { "TableModeToggle", "TableModeRealign", "Tableize" },
     config = function()
       require("plugins.vim-table-mode")
