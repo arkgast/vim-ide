@@ -22,6 +22,8 @@ The configuration follows a modular structure:
 
 The codebase uses lazy.nvim for plugin management. Plugins are declared in `lua/plugins.lua` with their configurations in `lua/plugins/*.lua` files. lazy.nvim automatically bootstraps itself on first run.
 
+`lua/plugins.lua` holds only the spec: the plugin, its dependencies, version pins, lazy-loading triggers (`ft`, `event`, `cmd`, `keys` with a `desc`) and one-liners. `setup()` calls, keymaps and longer build or `init` code go in `lua/plugins/<name>.lua`, which the spec requires (e.g. `build` → `plugins/js-debug-build.lua`, treesitter's `init` → `plugins/treesitter-compat.lua`). A Vim plugin's `vim.g` options go in the spec's `init`: `config` runs after the plugin has loaded, too late for options read at load time (vim-table-mode's map-disabling options are an example).
+
 ### Language Server Configuration
 
 LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovim 0.11+ `vim.lsp.config` API. Key patterns:
