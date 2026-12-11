@@ -66,7 +66,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript and nvim-dap-go (Delve) for Go
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
-- **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer
+- **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer. Telescope maps `<CR>` to `select_tab` in every picker; telescope-ui-select (which backs `vim.ui.select`, e.g. the `<leader>dc` launch-config list) rebinds `<CR>` to `select_default` for its own picker, because the builtin `vim.ui.select` uses `inputlist()`, which noice draws without echoing input
 - **Tmux Integration**: vim-tmux-navigator for seamless pane navigation
 
 ## Common Development Tasks

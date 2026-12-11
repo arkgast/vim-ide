@@ -14,7 +14,7 @@ The debugger UI opens when a session starts and closes when it ends.
 |---|---|
 | `<leader>db` | Toggle breakpoint |
 | `<leader>dB` | Conditional breakpoint |
-| `<leader>dc` | Start (pick a launch config) / continue |
+| `<leader>dc` | Start (pick a launch config in a Telescope list: type to filter, Enter to run) / continue |
 | `<leader>dn` | Step over (next) |
 | `<leader>di` | Step into |
 | `<leader>do` | Step out |

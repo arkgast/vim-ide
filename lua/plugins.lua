@@ -254,6 +254,8 @@ require("lazy").setup({
     tag = "0.1.8",
     dependencies = {
       "nvim-lua/plenary.nvim",
+      -- vim.ui.select as a Telescope picker (dap configs, code actions, ...)
+      "nvim-telescope/telescope-ui-select.nvim",
     },
     config = function()
       require("plugins.telescope")
