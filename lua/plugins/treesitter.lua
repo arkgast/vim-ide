@@ -1,177 +1,247 @@
-local configs = require("nvim-treesitter.configs")
+-- nvim-treesitter `main` only installs parsers and queries. Highlighting and
+-- folds are Neovim's own, indent comes from nvim-treesitter, and each is
+-- enabled per buffer in the FileType autocmd below, together with the
+-- buffer-local text-object, selection and peek keys.
+local ts = require("nvim-treesitter")
 
--- Shared by highlight `disable` and the fold fallback below.
+-- Shared by highlighting and the fold fallback below.
 local max_filesize = 100 * 1024 -- 100 KB
 local function is_large_file(buf)
   local ok, stats = pcall(vim.uv.fs_stat, vim.api.nvim_buf_get_name(buf))
   return ok and stats ~= nil and stats.size > max_filesize
 end
 
-configs.setup({
-  -- Parsers
-  ensure_installed = {
-    "rust",
-    "lua",
-    "solidity",
-    "javascript",
-    "typescript",
-    "tsx",
-    "go",
-    "gomod",
-    "gowork",
-    "gosum",
-    "gotmpl",
-    "python",
-    "htmldjango",
-    "c",
-    "cpp",
-    "c_sharp",
-    "html",
-    "css",
-    "scss",
-    "json",
-    "yaml",
-    "toml",
-    "markdown",
-    "markdown_inline",
-    "vim",
-    "vimdoc",
-    "query",
-    "bash",
-    "regex",
-    "gitignore",
-    "diff",
-  },
-  sync_install = false,
-  auto_install = true,
-  ignore_install = {},
-  modules = {},
+-- Parsers (async; a no-op for the ones already installed).
+ts.install({
+  "rust",
+  "lua",
+  "solidity",
+  "javascript",
+  "typescript",
+  "tsx",
+  "go",
+  "gomod",
+  "gowork",
+  "gosum",
+  "gotmpl",
+  "python",
+  "htmldjango",
+  "c",
+  "cpp",
+  "c_sharp",
+  "html",
+  "css",
+  "scss",
+  "json",
+  "yaml",
+  "toml",
+  "markdown",
+  "markdown_inline",
+  "vim",
+  "vimdoc",
+  "query",
+  "bash",
+  "regex",
+  "gitignore",
+  "diff",
+})
 
-  -- Highlighting
-  highlight = {
-    enable = true,
-    additional_vim_regex_highlighting = false,
-    -- Disable for large files
-    disable = function(lang, buf)
-      return is_large_file(buf)
-    end,
-  },
+-- Python indentation is better with Vim's built-in (black style, settings.lua).
+local no_ts_indent = { python = true }
 
-  -- Indentation
-  indent = {
-    enable = true,
-    disable = { "python" }, -- Python indentation is better with built-in
-  },
-
-  -- Incremental Selection
-  incremental_selection = {
-    enable = true,
-    keymaps = {
-      init_selection = "<CR>",
-      node_incremental = "<CR>",
-      scope_incremental = "<S-CR>",
-      node_decremental = "<BS>",
+require("nvim-treesitter-textobjects").setup({
+  select = {
+    lookahead = true, -- Automatically jump forward to textobj
+    selection_modes = {
+      ["@parameter.outer"] = "v", -- charwise
+      ["@function.outer"] = "V", -- linewise
+      ["@class.outer"] = "V", -- linewise
     },
   },
-
-  -- Text Objects
-  textobjects = {
-    select = {
-      enable = true,
-      lookahead = true, -- Automatically jump forward to textobj
-      keymaps = {
-        -- Functions
-        ["af"] = { query = "@function.outer", desc = "Select outer function" },
-        ["if"] = { query = "@function.inner", desc = "Select inner function" },
-        -- Classes
-        ["ac"] = { query = "@class.outer", desc = "Select outer class" },
-        ["ic"] = { query = "@class.inner", desc = "Select inner class" },
-        -- Conditionals
-        ["ai"] = { query = "@conditional.outer", desc = "Select outer conditional" },
-        ["ii"] = { query = "@conditional.inner", desc = "Select inner conditional" },
-        -- Loops
-        ["al"] = { query = "@loop.outer", desc = "Select outer loop" },
-        ["il"] = { query = "@loop.inner", desc = "Select inner loop" },
-        -- Parameters
-        ["aa"] = { query = "@parameter.outer", desc = "Select outer parameter" },
-        ["ia"] = { query = "@parameter.inner", desc = "Select inner parameter" },
-        -- Comments
-        ["a/"] = { query = "@comment.outer", desc = "Select outer comment" },
-        ["i/"] = { query = "@comment.inner", desc = "Select inner comment" },
-        -- Blocks
-        ["ab"] = { query = "@block.outer", desc = "Select outer block" },
-        ["ib"] = { query = "@block.inner", desc = "Select inner block" },
-        -- Calls
-        ["aF"] = { query = "@call.outer", desc = "Select outer call" },
-        ["iF"] = { query = "@call.inner", desc = "Select inner call" },
-      },
-      selection_modes = {
-        ["@parameter.outer"] = "v", -- charwise
-        ["@function.outer"] = "V", -- linewise
-        ["@class.outer"] = "V", -- linewise
-      },
-    },
-
-    swap = {
-      enable = true,
-      swap_next = {
-        ["<leader>sp"] = "@parameter.inner", -- swap parameters/arguments
-        ["<leader>sf"] = "@function.outer", -- swap functions
-      },
-      swap_previous = {
-        ["<leader>sP"] = "@parameter.inner",
-        ["<leader>sF"] = "@function.outer",
-      },
-    },
-
-    move = {
-      enable = true,
-      set_jumps = true, -- Track movements in jumplist
-      goto_next_start = {
-        ["]f"] = { query = "@function.outer", desc = "Next function start" },
-        ["]a"] = { query = "@parameter.inner", desc = "Next parameter start" },
-        ["]i"] = { query = "@conditional.outer", desc = "Next conditional start" },
-        ["]l"] = { query = "@loop.outer", desc = "Next loop start" },
-      },
-      goto_next_end = {
-        ["]F"] = { query = "@function.outer", desc = "Next function end" },
-        ["]C"] = { query = "@class.outer", desc = "Next class end" },
-        ["]A"] = { query = "@parameter.inner", desc = "Next parameter end" },
-        ["]I"] = { query = "@conditional.outer", desc = "Next conditional end" },
-        ["]L"] = { query = "@loop.outer", desc = "Next loop end" },
-      },
-      goto_previous_start = {
-        ["[f"] = { query = "@function.outer", desc = "Previous function start" },
-        ["[a"] = { query = "@parameter.inner", desc = "Previous parameter start" },
-        ["[i"] = { query = "@conditional.outer", desc = "Previous conditional start" },
-        ["[l"] = { query = "@loop.outer", desc = "Previous loop start" },
-      },
-      goto_previous_end = {
-        ["[F"] = { query = "@function.outer", desc = "Previous function end" },
-        ["[C"] = { query = "@class.outer", desc = "Previous class end" },
-        ["[A"] = { query = "@parameter.inner", desc = "Previous parameter end" },
-        ["[I"] = { query = "@conditional.outer", desc = "Previous conditional end" },
-        ["[L"] = { query = "@loop.outer", desc = "Previous loop end" },
-      },
-      goto_next = {
-        ["]s"] = { query = "@local.scope", query_group = "locals", desc = "Next scope" },
-      },
-      goto_previous = {
-        ["[s"] = { query = "@local.scope", query_group = "locals", desc = "Previous scope" },
-      },
-    },
-
-    lsp_interop = {
-      enable = true,
-      border = "rounded",
-      floating_preview_opts = {},
-      peek_definition_code = {
-        ["<leader>pf"] = { query = "@function.outer", desc = "Peek function definition" },
-        ["<leader>pc"] = { query = "@class.outer", desc = "Peek class definition" },
-      },
-    },
+  move = {
+    set_jumps = true, -- Track movements in jumplist
   },
 })
+
+local select_objects = {
+  { "af", "@function.outer", "Select outer function" },
+  { "if", "@function.inner", "Select inner function" },
+  { "ac", "@class.outer", "Select outer class" },
+  { "ic", "@class.inner", "Select inner class" },
+  { "ai", "@conditional.outer", "Select outer conditional" },
+  { "ii", "@conditional.inner", "Select inner conditional" },
+  { "al", "@loop.outer", "Select outer loop" },
+  { "il", "@loop.inner", "Select inner loop" },
+  { "aa", "@parameter.outer", "Select outer parameter" },
+  { "ia", "@parameter.inner", "Select inner parameter" },
+  { "a/", "@comment.outer", "Select outer comment" },
+  { "i/", "@comment.inner", "Select inner comment" },
+  { "ab", "@block.outer", "Select outer block" },
+  { "ib", "@block.inner", "Select inner block" },
+  { "aF", "@call.outer", "Select outer call" },
+  { "iF", "@call.inner", "Select inner call" },
+}
+
+local swaps = {
+  { "<leader>sp", "swap_next", "@parameter.inner", "Swap next @parameter.inner" },
+  { "<leader>sf", "swap_next", "@function.outer", "Swap next @function.outer" },
+  { "<leader>sP", "swap_previous", "@parameter.inner", "Swap previous @parameter.inner" },
+  { "<leader>sF", "swap_previous", "@function.outer", "Swap previous @function.outer" },
+}
+
+-- { lhs, move function, capture, query group, desc }. `]c`/`[c` are global
+-- (diff-mode fallback) and set at the end of this file.
+local moves = {
+  { "]f", "goto_next_start", "@function.outer", "textobjects", "Next function start" },
+  { "]a", "goto_next_start", "@parameter.inner", "textobjects", "Next parameter start" },
+  { "]i", "goto_next_start", "@conditional.outer", "textobjects", "Next conditional start" },
+  { "]l", "goto_next_start", "@loop.outer", "textobjects", "Next loop start" },
+  { "]F", "goto_next_end", "@function.outer", "textobjects", "Next function end" },
+  { "]C", "goto_next_end", "@class.outer", "textobjects", "Next class end" },
+  { "]A", "goto_next_end", "@parameter.inner", "textobjects", "Next parameter end" },
+  { "]I", "goto_next_end", "@conditional.outer", "textobjects", "Next conditional end" },
+  { "]L", "goto_next_end", "@loop.outer", "textobjects", "Next loop end" },
+  { "[f", "goto_previous_start", "@function.outer", "textobjects", "Previous function start" },
+  { "[a", "goto_previous_start", "@parameter.inner", "textobjects", "Previous parameter start" },
+  { "[i", "goto_previous_start", "@conditional.outer", "textobjects", "Previous conditional start" },
+  { "[l", "goto_previous_start", "@loop.outer", "textobjects", "Previous loop start" },
+  { "[F", "goto_previous_end", "@function.outer", "textobjects", "Previous function end" },
+  { "[C", "goto_previous_end", "@class.outer", "textobjects", "Previous class end" },
+  { "[A", "goto_previous_end", "@parameter.inner", "textobjects", "Previous parameter end" },
+  { "[I", "goto_previous_end", "@conditional.outer", "textobjects", "Previous conditional end" },
+  { "[L", "goto_previous_end", "@loop.outer", "textobjects", "Previous loop end" },
+  { "]s", "goto_next", "@local.scope", "locals", "Next scope" },
+  { "[s", "goto_previous", "@local.scope", "locals", "Previous scope" },
+}
+
+-- Buffer-local keys, as the old per-buffer modules set them: the selection
+-- and peek keys need a parser, the text objects a `textobjects` query.
+local function set_keys(buf, lang)
+  local function map(mode, lhs, rhs, desc)
+    vim.keymap.set(mode, lhs, rhs, { buffer = buf, desc = desc })
+  end
+
+  local sel = require("ts_select")
+  map("n", "<CR>", sel.init, "Start selecting nodes with treesitter")
+  map("x", "<CR>", sel.grow, "Increment selection to named node")
+  map("x", "<S-CR>", sel.grow_scope, "Increment selection to surrounding scope")
+  map("x", "<BS>", sel.shrink, "Shrink selection to previous named node")
+
+  if not vim.treesitter.query.get(lang, "textobjects") then
+    return
+  end
+  -- Only the objects the language defines (Lua has no `@class`), so `ic`
+  -- etc. are not shadowed by a mapping that can never select anything.
+  local defined = {}
+  for _, capture in ipairs(require("nvim-treesitter-textobjects.shared").available_textobjects(lang, "textobjects")) do
+    defined["@" .. capture] = true
+  end
+  for _, o in ipairs(select_objects) do
+    if defined[o[2]] then
+      map({ "x", "o" }, o[1], function()
+        require("nvim-treesitter-textobjects.select").select_textobject(o[2], "textobjects")
+      end, o[3])
+    end
+  end
+  for _, s in ipairs(swaps) do
+    map("n", s[1], function()
+      require("nvim-treesitter-textobjects.swap")[s[2]](s[3])
+    end, s[4])
+  end
+  for _, m in ipairs(moves) do
+    map({ "n", "x", "o" }, m[1], function()
+      require("nvim-treesitter-textobjects.move")[m[2]](m[3], m[4])
+    end, m[5])
+  end
+  for _, p in ipairs({
+    { "<leader>pf", "@function.outer", "Peek function definition" },
+    { "<leader>pc", "@class.outer", "Peek class definition" },
+  }) do
+    map({ "n", "x" }, p[1], function()
+      require("ts_peek").peek(p[2])
+    end, p[3])
+  end
+end
+
+local available ---@type table<string, true>?
+local function is_available(lang)
+  if not available then
+    available = {}
+    for _, l in ipairs(ts.get_available()) do
+      available[l] = true
+    end
+  end
+  return available[lang] == true
+end
+
+-- Start treesitter features in a buffer whose parser is installed.
+local function attach(buf, lang)
+  if not vim.api.nvim_buf_is_loaded(buf) or not vim.treesitter.language.add(lang) then
+    return
+  end
+  if is_large_file(buf) then
+    -- Some of Neovim's own ftplugins (lua, markdown, help, query) start
+    -- highlighting themselves; stop it for large files.
+    pcall(vim.treesitter.stop, buf)
+  else
+    pcall(vim.treesitter.start, buf, lang)
+  end
+  if not no_ts_indent[lang] and vim.treesitter.query.get(lang, "indents") then
+    vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end
+  set_keys(buf, lang)
+end
+
+local installing = {} ---@type table<string, integer[]> lang -> waiting buffers
+
+local function on_filetype(buf, ft)
+  local lang = vim.treesitter.language.get_lang(ft)
+  if not lang then
+    return
+  end
+  if vim.treesitter.language.add(lang) then
+    attach(buf, lang)
+  elseif installing[lang] then
+    table.insert(installing[lang], buf)
+  elseif is_available(lang) then
+    -- Install missing parsers on first use, then attach to the buffers
+    -- that were waiting for it.
+    installing[lang] = { buf }
+    ts.install(lang):await(function(err)
+      vim.schedule(function()
+        local waiting = installing[lang]
+        installing[lang] = nil
+        if err then
+          return
+        end
+        for _, b in ipairs(waiting) do
+          if vim.api.nvim_buf_is_valid(b) and vim.treesitter.language.get_lang(vim.bo[b].filetype) == lang then
+            attach(b, lang)
+            -- the fold fallback chose indent folding while there was no parser
+            for _, win in ipairs(vim.fn.win_findbuf(b)) do
+              if not is_large_file(b) then
+                vim.wo[win][0].foldmethod = "expr"
+              end
+            end
+          end
+        end
+      end)
+    end)
+  end
+end
+
+vim.api.nvim_create_autocmd("FileType", {
+  group = vim.api.nvim_create_augroup("TSAttach", { clear = true }),
+  callback = function(args)
+    on_filetype(args.buf, args.match)
+  end,
+})
+-- Buffers opened before this file ran.
+for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+  if vim.bo[buf].filetype ~= "" then
+    on_filetype(buf, vim.bo[buf].filetype)
+  end
+end
 
 -- Treesitter Context (shows function/class context at top)
 require("treesitter-context").setup({
@@ -436,7 +506,7 @@ for _, m in ipairs({
     if vim.wo.diff then
       vim.cmd.normal({ m[1], bang = true })
     else
-      require("nvim-treesitter.textobjects.move")[m[2]]("@class.outer")
+      require("nvim-treesitter-textobjects.move")[m[2]]("@class.outer", "textobjects")
     end
   end, { desc = m[3] .. " (diff hunk in diff mode)" })
 end

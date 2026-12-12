@@ -163,16 +163,14 @@ require("lazy").setup({
   -- treesitter
   {
     "nvim-treesitter/nvim-treesitter",
-    -- Neovim 0.12 compatibility for the frozen master branch; must run in
-    -- `init`, before nvim-treesitter registers its query handlers.
-    init = function()
-      require("plugins.treesitter-compat")
-    end,
-    build = function()
-      require("nvim-treesitter.install").update({ with_sync = true })
-    end,
+    -- `main` is a rewrite (parser/query installer only); `master` is frozen
+    -- and does not support Neovim 0.12. Parsers must match the plugin's
+    -- revisions, hence `:TSUpdate` on every update. No lazy-loading.
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
     dependencies = {
-      "nvim-treesitter/nvim-treesitter-textobjects",
+      { "nvim-treesitter/nvim-treesitter-textobjects", branch = "main" },
       "nvim-treesitter/nvim-treesitter-context",
       {
         "HiPhish/rainbow-delimiters.nvim",

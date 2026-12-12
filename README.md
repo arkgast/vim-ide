@@ -1,6 +1,6 @@
 # vim-ide
 
-Personal Neovim (0.11+) configuration in Lua, managed with lazy.nvim. Tools are installed by `setup.sh`; architecture notes are in `CLAUDE.md`.
+Personal Neovim (0.12+) configuration in Lua, managed with lazy.nvim. Tools are installed by `setup.sh`; architecture notes are in `CLAUDE.md`.
 
 ## Keybindings
 

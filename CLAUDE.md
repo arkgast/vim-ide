@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a personal Neovim configuration written in Lua, using lazy.nvim as the plugin manager. The setup is designed as a full-featured IDE with support for multiple programming languages including TypeScript/JavaScript (both Node.js and Deno), Rust, Go, Python, Solidity, C/C++, C#, and Lua.
 
-**Note**: This configuration uses Neovim 0.11+ and the new `vim.lsp.config` API instead of the deprecated `require('lspconfig')` framework.
+**Note**: This configuration needs Neovim 0.12+ (nvim-treesitter's `main` branch requires it) and uses the `vim.lsp.config` API instead of the deprecated `require('lspconfig')` framework.
 
 ## Architecture
 
@@ -22,7 +22,7 @@ The configuration follows a modular structure:
 
 The codebase uses lazy.nvim for plugin management. Plugins are declared in `lua/plugins.lua` with their configurations in `lua/plugins/*.lua` files. lazy.nvim automatically bootstraps itself on first run.
 
-`lua/plugins.lua` holds only the spec: the plugin, its dependencies, version pins, lazy-loading triggers (`ft`, `event`, `cmd`, `keys` with a `desc`) and one-liners. `setup()` calls, keymaps and longer build or `init` code go in `lua/plugins/<name>.lua`, which the spec requires (e.g. `build` → `plugins/js-debug-build.lua`, treesitter's `init` → `plugins/treesitter-compat.lua`). A Vim plugin's `vim.g` options go in the spec's `init`: `config` runs after the plugin has loaded, too late for options read at load time (vim-table-mode's map-disabling options are an example).
+`lua/plugins.lua` holds only the spec: the plugin, its dependencies, version pins, lazy-loading triggers (`ft`, `event`, `cmd`, `keys` with a `desc`) and one-liners. `setup()` calls, keymaps and longer build or `init` code go in `lua/plugins/<name>.lua`, which the spec requires (e.g. `build` → `plugins/js-debug-build.lua`). A Vim plugin's `vim.g` options go in the spec's `init`: `config` runs after the plugin has loaded, too late for options read at load time (vim-table-mode's map-disabling options are an example).
 
 ### Language Server Configuration
 
@@ -58,12 +58,14 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 
 ### Key Features
 
-- **Treesitter**: Comprehensive syntax tree parsing with:
-  - Advanced text objects (select, swap, move functions/classes/parameters/etc.)
+- **Treesitter**: nvim-treesitter on its `main` branch (`lua/plugins/treesitter.lua`), which only installs parsers and queries (into `~/.local/share/nvim/site`; needs `tree-sitter-cli` from Homebrew, see setup.sh). A `FileType` autocmd turns the features on per buffer: Neovim's highlighting (`vim.treesitter.start`), nvim-treesitter's `indentexpr` (not for Python), and the buffer-local keys below. Parsers in the list are installed at startup; any other language nvim-treesitter supports is installed the first time a file of that type is opened (the old `auto_install`). `jsonc` uses the `json` parser; `tmux` has no parser on `main` and uses Vim syntax.
+  - Advanced text objects (select, swap, move functions/classes/parameters/etc.) via nvim-treesitter-textobjects `main`; keys are mapped by hand per buffer, select keys only for the objects the language's `textobjects` query defines
+  - Incremental selection on Neovim's builtin `vim.treesitter.select()` (`lua/ts_select.lua`; `main` dropped the module)
+  - Peek definition in a float (`lua/ts_peek.lua`): LSP definition widened to the enclosing textobject (textobjects `main` removed `lsp_interop`)
   - Context awareness (shows current function/class at top of window)
   - Rainbow delimiters for nested code visualization
   - Auto-tagging for HTML/JSX files
-  - Treesitter-based folding (files >100 KB skip highlighting and use `indent` folding instead of the treesitter foldexpr)
+  - Treesitter-based folding (files >100 KB skip highlighting, which is also stopped where Neovim's own ftplugin started it (lua, markdown, help, query), and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
 - **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript and nvim-dap-go (Delve) for Go
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
@@ -82,12 +84,12 @@ nvim +checkhealth                         # Verify installation and dependencies
 
 ### Updating Neovim
 
-Neovim is installed with Homebrew (`brew install neovim`, stable releases; the config needs 0.11+).
+Neovim is installed with Homebrew (`brew install neovim`, stable releases; the config needs 0.12+).
 
 ```bash
 brew upgrade neovim                            # new Neovim release
-nvim --headless -c "Lazy! sync" -c "qa"        # update plugins (rewrites lazy-lock.json; commit it)
-nvim --headless -c "TSUpdateSync" -c "qa"      # rebuild treesitter parsers for the new version
+nvim --headless -c "Lazy! sync" -c "qa"        # update plugins (rewrites lazy-lock.json; commit it); nvim-treesitter's build runs :TSUpdate
+nvim --headless -c "lua require('nvim-treesitter').update():wait(300000)" -c "qa"  # update parsers synchronously
 nvim +checkhealth                              # check providers, LSPs and tools
 ```
 
@@ -144,14 +146,21 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 - `<leader>sf`: Swap function with next
 - `<leader>sF`: Swap function with previous
 
-### Peeking Definitions
+### Peeking Definitions (normal/visual mode)
 - `<leader>pf`: Peek function definition
 - `<leader>pc`: Peek class definition
+- Pressing the key again focuses the float
 
 ### Incremental Selection
-- `<CR>`: Init/expand selection
-- `<S-CR>`: Expand scope
-- `<BS>`: Shrink selection
+- `<CR>` (normal): Select the node under the cursor
+- `<CR>` (visual): Expand to the parent node
+- `<S-CR>` (visual): Expand to the enclosing scope (`@local.scope`)
+- `<BS>` (visual): Shrink back to the child node
+- Neovim's builtin visual `an`/`in` (parent/child), `]n`/`[n` (next/previous node) and `]N`/`[N` (extend to sibling) also work
+
+All of these, except the global `]c`/`[c`, are buffer-local and only exist in buffers with a treesitter parser, so `<CR>` keeps its usual meaning in quickfix and other buffers.
+
+Note: with the Go grammar on `main` (a maintained fork of tree-sitter-go), statements sit in a `statement_list` node that ends at the start of the closing `}` line, so `if` in Go also takes the newline after the last statement.
 
 ## LSP Keybindings
 
