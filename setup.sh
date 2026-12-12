@@ -144,7 +144,7 @@ brew install yq # conform yaml formatter
 
 # checkhealth (the Python provider is the pynvim host at the end of this file)
 npm i -g neovim
-cargo install tree-sitter-cli
+brew install tree-sitter-cli # nvim-treesitter (main) builds parsers with it; not from npm
 
 # fonts
 # https://www.nerdfonts.com/font-downloads
