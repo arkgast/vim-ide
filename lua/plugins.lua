@@ -386,12 +386,9 @@ require("lazy").setup({
       -- Go: runs tests through gotestsum (also installed by setup.sh; the
       -- build hook keeps it current on plugin updates); DAP strategy uses
       -- nvim-dap-go.
-      -- Pinned to v1: v2 needs the Go parser from nvim-treesitter's `main`
-      -- branch and its queries fail to parse against our frozen `master`
-      -- parser (no tests discovered). Lift the pin after moving to `main`.
       {
         "fredrikaverpil/neotest-golang",
-        version = "^1",
+        version = "*",
         dependencies = { "leoluz/nvim-dap-go" },
         build = function()
           vim.system({ "go", "install", "gotest.tools/gotestsum@latest" }):wait()

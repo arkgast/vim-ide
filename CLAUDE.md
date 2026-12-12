@@ -372,7 +372,7 @@ It also puts a **Debug main package** config first: dap-go's own "Debug" builds 
 
 Tests run through `gotestsum` (`runner = "gotestsum"`), which writes JSON results to a file instead of stdout, avoiding the flaky parsing of `go test -json`.
 
-neotest-golang is pinned to v1 (`version = "^1"`): v2 requires the Go parser from nvim-treesitter's `main` branch, and its queries fail to parse against the frozen `master` branch this config uses, so no tests are discovered. Lift the pin when treesitter moves to `main`.
+neotest-golang tracks v2 releases (`version = "*"`). v2 needs the Go parser from nvim-treesitter's `main` branch, which this config uses; with the `master` parser its queries fail to parse and no tests are discovered. Table tests (`t.Run` over a slice of cases) show up as separate positions.
 
 ### Verifying
 
