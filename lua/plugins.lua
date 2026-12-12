@@ -190,7 +190,9 @@ require("lazy").setup({
   -- fuzzy finder
   {
     "nvim-telescope/telescope.nvim",
-    tag = "0.1.8",
+    -- 0.1.x previews call nvim-treesitter's `master`-only modules
+    -- (`parsers.ft_to_lang`, `configs`); 0.2 uses vim.treesitter.
+    version = "^0.2",
     dependencies = {
       "nvim-lua/plenary.nvim",
       -- vim.ui.select as a Telescope picker (dap configs, code actions, ...)
