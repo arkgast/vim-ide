@@ -258,6 +258,8 @@ require("lazy").setup({
     dependencies = {
       "nvim-lua/plenary.nvim",
       "MunifTanjim/nui.nvim",
+      -- required: avante's command parser (`:Avante*` commands)
+      { "ColinKennedy/mega.cmdparse", dependencies = { "ColinKennedy/mega.logging" } },
     },
     config = function()
       require("plugins.avante")
