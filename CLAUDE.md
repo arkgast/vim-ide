@@ -16,7 +16,8 @@ The configuration follows a modular structure:
 - **lua/settings.lua**: Editor options, autocmds, and global settings
 - **lua/keybindings.lua**: All keybindings and mappings
 - **lua/plugins.lua**: Plugin declarations using lazy.nvim
-- **lua/plugins/**: Individual plugin configurations
+- **lua/plugins/**: Individual plugin configurations, plus helper modules loaded from `init.lua`: `anchor.lua`, `foundry.lua`, `cmake-docs.lua`, `build.lua` (build/run)
+- **lua/executables.lua**: finds built Mach-O/ELF executables under a project (used by `dap-cpp.lua` and `build.lua`)
 
 ### Plugin Management
 
@@ -386,6 +387,15 @@ Tooling: nomicfoundation solidity-language-server (LSP; Hardhat and Foundry), `f
 - **Lint**: solhint reads `.solhint.json` from the project root (e.g. `{"extends": "solhint:recommended"}`); without one it reports nothing.
 - **Tests**: neotest-foundry runs `forge test` for test functions (`test*`) in contracts that inherit `...Test`; `<leader>tt` / `<leader>tf` / `<leader>ts` as everywhere.
 - **Debugging**: the EVM has no DAP adapter, so `<leader>dc` and breakpoints don't apply. Foundry's debugger is a terminal UI that needs exactly one matching test: buffer-local `<leader>dt` takes the `test*`/`invariant*` function and contract under the cursor and runs `forge test --debug --match-path <file> --match-contract ^<C>$ --match-test ^<name>\(` in a new terminal tab at the `foundry.toml` root (forge matches the signature `name()`, hence `\(` rather than `$`). `<leader>dT` repeats the last one; neotest's `<leader>td` does the same in Solidity buffers. Buffer-local `<leader>dc` replaces nvim-dap's "No configuration found for `solidity`" (no adapter exists, so no `dap.configurations.solidity` could work) with a `vim.ui.select` list like the other languages' launch configs: test at cursor, a test in this file (treesitter lists the `test*`/`invariant*` functions), last test; with a DAP session running it just continues. Quitting the debugger (`q`) closes the tab. Hardhat projects have no debugger.
+
+## Build and Run (`lua/plugins/build.lua`)
+
+Buffer-local `<leader>b…` keys in C/C++, Rust and Go buffers (keys and user docs: README "Build and run"). Each action resolves a context for the current file: CMake (top-most `CMakeLists.txt`), Makefile, Cargo, Go module, or a lone file built into `stdpath("cache")/build-run/<hash>/`.
+
+- **Scaffolding**: `project_dir()` treats a file as part of a project when it is inside a git repo (not `$HOME`, which may be a dotfiles repo) or its folder holds 2+ sources. Then a missing `CMakeLists.txt` / `Cargo.toml` / `go.mod` gets a `vim.ui.select` Yes/No; "No" is remembered per root for the session (`state.declined`) and falls back to the lone-file build. `cargo init --vcs none` so no git repo or `.gitignore` is created; `.gitignore` is never edited.
+- **Errors**: steps run with `vim.system`; output is parsed with the errorformat of Neovim's own `:compiler` plugins (`gcc` for CMake/make/cc, `cargo` for cargo and `rustc --error-format=short`, `go`), read from a scratch buffer, with a temporary `chdir` to the step's cwd so relative paths resolve. Unparsed failures (CMake configure errors) show raw output in `:copen`. Trouble's quickfix view jumps straight to a single error because of `auto_jump` in `trouble.lua`.
+- **Run**: one reused bottom terminal split (`jobstart(..., { term = true })`), so programs can read stdin. Targets: CMake/make/lone use `executables.find()`, Cargo `cargo metadata` bin targets (`pkg::bin`), Go `go list` main packages; the choice is remembered per root.
+- **Debug** (`<leader>bd`): C/C++ and Rust use the `lldb-dap` adapter from `dap-cpp.lua` directly (no runInTerminal), Go the dap-go `go` adapter with `dlvCwd` set to the module root (Delve builds from its own cwd otherwise).
 
 ## Lua Development
 

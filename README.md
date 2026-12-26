@@ -6,17 +6,17 @@ Personal Neovim (0.12+) configuration in Lua, managed with lazy.nvim. Tools are 
 
 What each language gets. Formatting runs on save (`<leader>=` formats on demand); "LSP" in the format column means no formatter is configured, so saving uses the language server's formatting, if it has any. Keys are explained under [Keybindings](#keybindings); each language's section below has the details.
 
-| Language | Language server | Format on save | Lint | `<leader>oi` | Tests (`<leader>t…`) | Debug (`<leader>dc`) | Debug a test |
-|---|---|---|---|---|---|---|---|
-| [JS / TS](#javascript--typescript-debugging) | ts_ls or tsgo, eslint, tailwind | prettierd / prettier | ESLint (LSP) | ✅ | Jest, Vitest | Launch file, Attach to process (Node) | `<leader>td` |
-| [Go](#go-quick-start) | gopls | goimports + gofumpt | golangci-lint, staticcheck | ✅ | gotestsum | Debug main package, … (Delve) | `<leader>dt` / `<leader>dT`, `<leader>td` |
-| [Rust](#rust-debugging) | rust-analyzer (rustaceanvim) | rustfmt | clippy (in rust-analyzer) | — | cargo test | Cargo build/test targets, `<leader>rd` (lldb-dap) | `<leader>td` |
-| [Python](#python-debugging) | pyright, ruff | black (`djlint` for Django templates) | ruff (LSP) | ✅ ruff | pytest, else unittest | Launch file, Django: runserver, Attach to debugpy | `<leader>dt` / `<leader>dT`, `<leader>td` |
-| [Lua](#lua-debugging) | lua_ls | stylua | luacheck | — | plenary | Launch file, Attach to Neovim (osv) | — (plenary has no debugger support) |
-| [C / C++](#c--c-quick-start) | clangd | clang-format | clang-tidy (in clangd) | ✅ includes | — | Launch program, Attach to process (lldb-dap) | — |
-| CMake | neocmakelsp | LSP | — | — | — | — | — |
-| [Solidity](#solidity-foundry-debugging) | solidity-language-server | `forge fmt` | solhint (with a `.solhint.json`) | — | Foundry (`forge test`) | Foundry debugger choices | `<leader>dt` / `<leader>dT`, `<leader>td` |
-| C# | csharp-ls | LSP | LSP | — | — | — | — |
+| Language | Language server | Format on save | Lint | `<leader>oi` | Tests (`<leader>t…`) | Debug (`<leader>dc`) | Debug a test | Build & run (`<leader>b…`) |
+|---|---|---|---|---|---|---|---|---|
+| [JS / TS](#javascript--typescript-debugging) | ts_ls or tsgo, eslint, tailwind | prettierd / prettier | ESLint (LSP) | ✅ | Jest, Vitest | Launch file, Attach to process (Node) | `<leader>td` | — |
+| [Go](#go-quick-start) | gopls | goimports + gofumpt | golangci-lint, staticcheck | ✅ | gotestsum | Debug main package, … (Delve) | `<leader>dt` / `<leader>dT`, `<leader>td` | ✅ |
+| [Rust](#rust-debugging) | rust-analyzer (rustaceanvim) | rustfmt | clippy (in rust-analyzer) | — | cargo test | Cargo build/test targets, `<leader>rd` (lldb-dap) | `<leader>td` | ✅ |
+| [Python](#python-debugging) | pyright, ruff | black (`djlint` for Django templates) | ruff (LSP) | ✅ ruff | pytest, else unittest | Launch file, Django: runserver, Attach to debugpy | `<leader>dt` / `<leader>dT`, `<leader>td` | — |
+| [Lua](#lua-debugging) | lua_ls | stylua | luacheck | — | plenary | Launch file, Attach to Neovim (osv) | — (plenary has no debugger support) | — |
+| [C / C++](#c--c-quick-start) | clangd | clang-format | clang-tidy (in clangd) | ✅ includes | — | Launch program, Attach to process (lldb-dap) | — | ✅ (creates `CMakeLists.txt` if missing) |
+| CMake | neocmakelsp | LSP | — | — | — | — | — | — |
+| [Solidity](#solidity-foundry-debugging) | solidity-language-server | `forge fmt` | solhint (with a `.solhint.json`) | — | Foundry (`forge test`) | Foundry debugger choices | `<leader>dt` / `<leader>dT`, `<leader>td` | — |
+| C# | csharp-ls | LSP | LSP | — | — | — | — | — |
 
 All of them: go to definition / references, rename, code actions, hover, diagnostics, inlay hints (`<leader>Th`), treesitter highlighting and text objects. The external tools are installed by `setup.sh`.
 
@@ -58,6 +58,21 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>tx` | Stop running tests |
 
 Adapters: Jest, Vitest, Rust, plenary, Go (gotestsum), Python (pytest, else unittest) and Foundry (`forge test`).
+
+### Build and run (`<leader>b`, C / C++, Rust and Go files)
+
+| Keys | Action |
+|---|---|
+| `<leader>bb` | Build. Errors go to the quickfix list; on failure you jump to the error (one) or get the Trouble list (several) |
+| `<leader>br` | Build, then run the program in a terminal split at the bottom (it can read your input; `q` closes the split) |
+| `<leader>bR` | The same, asking for arguments |
+| `<leader>bl` | Repeat the last build / run / debug |
+| `<leader>bs` | Stop the running build or program |
+| `<leader>bt` | Choose which program to run when there are several (remembered for the session) |
+| `<leader>bc` | Clean the build output |
+| `<leader>bd` | Build, then debug the program directly (no launch-config list) |
+
+Also `:Build`, `:Run [args]` and `:BuildStop`. Details in [Build and run](#build-and-run).
 
 ### Git (`<leader>g`, `<leader>h`)
 
@@ -140,6 +155,30 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 
 Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE.md`.
 
+## Build and run
+
+Open a C, C++, Rust or Go file and press `<leader>br`: it builds and runs, whatever the project looks like.
+
+| Project | Build | Run |
+|---|---|---|
+| CMake (`CMakeLists.txt`) | configured once into `build/` (Debug, with `compile_commands.json` linked into the root for clangd), then `cmake --build build -j` | the built executable |
+| Makefile | `make` (the first time `bear -- make`, so clangd gets `compile_commands.json`) | the built executable |
+| Cargo (`Cargo.toml`) | `cargo build` | `cargo run --bin …` |
+| Go module (`go.mod` / `go.work`) | `go build ./...` | `go run` on the main package |
+| A lone file | compiled on its own (`cc`/`c++` with `-g`, `rustc`, `go build`) into a cache folder; nothing is written next to it | the result |
+
+**Missing project file:** when the file is in a git repository, or its folder holds several sources, but there is no `CMakeLists.txt` / `Cargo.toml` / `go.mod`, you get a Yes/No prompt to create it:
+
+- C / C++: a `CMakeLists.txt` with one executable from every source in the project, C17 / C++23, Debug build, warnings on, `compile_commands.json` for clangd. Edit it freely: if several files have their own `main()`, list the sources per `add_executable`.
+- Rust: `cargo init` (it creates no git repository or `.gitignore`).
+- Go: `go mod init <folder>`.
+
+Answering No is remembered until you restart Neovim; meanwhile the file is built on its own. Nothing ever touches `.gitignore`: add `build/` (CMake) yourself if you want it ignored.
+
+**Several programs** (CMake executables, Cargo binaries, Go `cmd/…` packages): the first run asks which one, and later runs reuse it. `<leader>bt` changes it.
+
+**Debugging:** `<leader>bd` builds and starts the debugger on that program (lldb-dap for C / C++ and Rust, Delve for Go). `<leader>dc` keeps working as before.
+
 ## JavaScript / TypeScript debugging
 
 - Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (works for `.js` and `.ts`)
@@ -182,7 +221,7 @@ mkdir hello && cd hello && go mod init example.com/hello
 nvim main.go
 ```
 
-- Run: `:!go run .`
+- Run: `<leader>br` (builds, then runs the main package; asks which when there are several)
 - Test: open a `_test.go` file, `<leader>tf`
 - Debug: `<leader>db` on a line, then `<leader>dc` → **Debug main package** (works from any file; asks which when there are several); step with `<leader>dn` / `<leader>di` / `<leader>do`
 - Nothing happens? Read the error with `:Noice history` (errors stay on screen 10 s)
@@ -190,7 +229,9 @@ nvim main.go
 
 ## C / C++ quick start
 
-clangd needs `compile_commands.json` in the project root to know the include paths and flags:
+Quickest: open a `.c` / `.cpp` file and press `<leader>br`. Without a `CMakeLists.txt` it offers to create one, then configures, builds and runs ([Build and run](#build-and-run)); `<leader>bd` debugs.
+
+To set up a CMake project by hand instead, note that clangd needs `compile_commands.json` in the project root to know the include paths and flags:
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
