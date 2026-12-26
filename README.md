@@ -2,6 +2,24 @@
 
 Personal Neovim (0.12+) configuration in Lua, managed with lazy.nvim. Tools are installed by `setup.sh`; architecture notes are in `CLAUDE.md`.
 
+## Languages at a glance
+
+What each language gets. Formatting runs on save (`<leader>=` formats on demand); "LSP" in the format column means no formatter is configured, so saving uses the language server's formatting, if it has any. Keys are explained under [Keybindings](#keybindings); each language's section below has the details.
+
+| Language | Language server | Format on save | Lint | `<leader>oi` | Tests (`<leader>t…`) | Debug (`<leader>dc`) | Debug a test |
+|---|---|---|---|---|---|---|---|
+| [JS / TS](#javascript--typescript-debugging) | ts_ls or tsgo, eslint, tailwind; denols for Deno | prettierd / prettier | ESLint (LSP), Deno lint | ✅ | Jest, Vitest | Launch file, Attach to process (Node) | `<leader>td` |
+| [Go](#go-quick-start) | gopls | goimports + gofumpt | golangci-lint, staticcheck | ✅ | gotestsum | Debug main package, … (Delve) | `<leader>dt` / `<leader>dT`, `<leader>td` |
+| [Rust](#rust-debugging) | rust-analyzer (rustaceanvim) | rustfmt | clippy (in rust-analyzer) | — | cargo test | Cargo build/test targets, `<leader>rd` (lldb-dap) | `<leader>td` |
+| [Python](#python-debugging) | pyright, ruff | black (`djlint` for Django templates) | ruff (LSP) | ✅ ruff | pytest, else unittest | Launch file, Django: runserver, Attach to debugpy | `<leader>dt` / `<leader>dT`, `<leader>td` |
+| [Lua](#lua-debugging) | lua_ls | stylua | luacheck | — | plenary | Launch file, Attach to Neovim (osv) | — (plenary has no debugger support) |
+| [C / C++](#c--c-quick-start) | clangd | clang-format | clang-tidy (in clangd) | ✅ includes | — | Launch program, Attach to process (lldb-dap) | — |
+| CMake | neocmakelsp | LSP | — | — | — | — | — |
+| [Solidity](#solidity-foundry-debugging) | solidity-language-server | `forge fmt` | solhint (with a `.solhint.json`) | — | Foundry (`forge test`) | Foundry debugger choices | `<leader>dt` / `<leader>dT`, `<leader>td` |
+| C# | csharp-ls | LSP | LSP | — | — | — | — |
+
+All of them: go to definition / references, rename, code actions, hover, diagnostics, inlay hints (`<leader>Th`), treesitter highlighting and text objects. The external tools are installed by `setup.sh`.
+
 ## Keybindings
 
 Leader is `Space`. Groups like `<leader>d` or `<leader>g` are prefixes only: nothing runs on the prefix itself, so the next key never waits on a timeout. Press the prefix and pause to see the group in which-key.
@@ -14,7 +32,7 @@ The debugger UI opens when a session starts and closes when it ends.
 |---|---|
 | `<leader>db` | Toggle breakpoint |
 | `<leader>dB` | Conditional breakpoint |
-| `<leader>dc` | Start (pick a launch config in a Telescope list: type to filter, Enter to run) / continue |
+| `<leader>dc` | Start (pick a launch config in a Telescope list: type to filter, Enter to run) / continue. In Solidity, Foundry's debugger choices |
 | `<leader>dn` | Step over (next) |
 | `<leader>di` | Step into |
 | `<leader>do` | Step out |
@@ -33,7 +51,7 @@ The debugger UI opens when a session starts and closes when it ends.
 |---|---|
 | `<leader>tt` | Run nearest test |
 | `<leader>tf` | Run the file's tests |
-| `<leader>td` | Debug nearest test |
+| `<leader>td` | Debug nearest test (not Lua: plenary has no debugger support) |
 | `<leader>ts` | Toggle test summary |
 | `<leader>to` / `<leader>tO` | Test output / toggle output panel |
 | `<leader>tw` | Re-run the file's tests on save |
@@ -55,6 +73,7 @@ Adapters: Jest, Vitest, Rust, plenary, Go (gotestsum), Python (pytest, else unit
 | `<leader>hR` | Reset hunk |
 | `<leader>hn` / `<leader>hN` | Next / previous hunk |
 | `<leader>hp` / `<leader>hi` | Preview hunk / inline |
+| `<leader>hr` | Refresh gitsigns |
 
 In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` merge, `d2o` / `d3o` take ours / theirs.
 
@@ -90,7 +109,19 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 | `<leader>w` / `<leader>q` | Write / quit (save and quit: `ZZ`) |
 | `<C-p>` / `<C-f>` | Find file / live grep (Telescope) |
 | `<C-n>` / `<leader>n` | Toggle file tree / reveal current file |
+| `<leader>-` | Open the file's folder as a buffer (oil) |
+| `<leader>1` … `<leader>5` | Jump to harpoon file 1–5 |
+| `<leader>Ha` / `<leader>HH` | Harpoon: add file / menu |
+| `<leader>Hn` / `<leader>Hp` | Harpoon: next / previous file |
+| `<leader>fr` / `<leader>fR` | Find and replace the word or selection / open grug-far |
+| `<leader>ft` | Find TODO comments (Telescope) |
+| `<leader>Re` / `<leader>Rf` | Refactor: extract function / to a file (normal or visual) |
+| `<leader>Rv` / `<leader>Ri` | Refactor: extract / inline variable |
+| `<leader>Rb` / `<leader>RB` | Refactor: extract block / to a file |
+| `<leader>RR` | Refactor menu |
 | `<leader>To` | Toggle symbol outline (aerial) |
+| `<leader>Tc` | Toggle color previews |
+| `<leader>Mt` / `<leader>Mr` / `<leader>MT` | Markdown: toggle table mode / realign / tableize selection |
 | `<leader>u` | Undo tree (Mundo) |
 | `<leader>m` | Zen mode |
 | `<leader>S…` | Sessions: `Sl` load last, `Ss` save, `Sd` delete |
@@ -114,6 +145,15 @@ Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE
 - Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (works for `.js` and `.ts`)
 - Debug a running app: start it with `node --inspect app.js`, then `<leader>dc` → **Attach to process**
 - Debug a Jest/Vitest test: cursor in the test, `<leader>td`
+
+## Rust debugging
+
+rustaceanvim sets up debugging with lldb-dap (Xcode's, linked into `~/.local/bin` by `setup.sh`).
+
+- Debug a binary or test: `<leader>db` on a line, then `<leader>dc` → pick a Cargo target (it builds it, then debugs the result), or `<leader>rd` for rust-analyzer's list of debuggables
+- Debug a test: cursor in the test, `<leader>td`
+- Run without debugging: `<leader>rr` (runnables), `<leader>rt` (testables)
+- Other Rust keys (`<leader>r…`) and `Cargo.toml` keys (`<leader>c…`, crates.nvim) are listed in `CLAUDE.md`
 
 ## Python debugging
 
