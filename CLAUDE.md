@@ -45,7 +45,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **Rust**: rust-analyzer is configured by rustaceanvim, not here (see Rust Development)
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`; `gofumpt = true` and staticcheck enabled (see Go Development)
 - **Solidity**: Configured for both Hardhat and Foundry projects
-- **C/C++**: clangd configured to detect `compile_commands.json`, `compile_flags.txt`, `.clangd` (see C / C++ Development). clangd takes no LSP `settings`: its options live in the project's `.clangd`
+- **C/C++**: clangd roots on `compile_commands.json`, `compile_flags.txt`, `.clangd`, `.git`, then `CMakeLists.txt` / `Makefile` / `meson.build` (priority order, so a project without git still gets clangd; see C / C++ Development). clangd takes no LSP `settings`: its options live in the project's `.clangd`
 - **CMake**: `neocmake` (neocmakelsp) for `CMakeLists.txt` / `*.cmake`
 - **Server activation**: All servers are enabled via `vim.lsp.enable()` call at the end of the file
 - **Inlay Hints**: Configured for all supported language servers (TypeScript, Deno, Go, Python, C/C++, Lua) with automatic enabling on LspAttach

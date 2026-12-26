@@ -127,6 +127,8 @@ local function c_organize_imports()
 end
 
 local c_filetypes = { "c", "cpp", "objc", "objcpp", "cuda" }
+local c_root_markers =
+  { "compile_commands.json", "compile_flags.txt", ".clangd", ".git", "CMakeLists.txt", "Makefile", "meson.build" }
 
 -- Universal organize imports function that detects filetype
 local function organize_imports()
@@ -548,7 +550,10 @@ vim.lsp.config.solidity = {
 vim.lsp.config.clangd = {
   capabilities = capabilities,
   cmd = { "clangd" },
-  root_markers = { "compile_commands.json", "compile_flags.txt", ".clangd", ".git" },
+  -- In priority order: build files come after .git, so a git repo roots at
+  -- the repo (not at a nested CMakeLists.txt) and a project without git
+  -- still gets clangd.
+  root_markers = c_root_markers,
   workspace_required = true,
   filetypes = c_filetypes,
   -- clangd takes no LSP settings: inlay hints (designators, parameter names,

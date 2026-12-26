@@ -10,7 +10,9 @@ dap.adapters["lldb-dap"] = {
   name = "lldb-dap",
 }
 
-local root_markers = { "compile_commands.json", "compile_flags.txt", ".clangd", "CMakeLists.txt", "Makefile", ".git" }
+-- Same order as clangd's (nvim-lspconfig.lua): build files after .git.
+local root_markers =
+  { "compile_commands.json", "compile_flags.txt", ".clangd", ".git", "CMakeLists.txt", "Makefile", "meson.build" }
 local skip_dirs = { [".git"] = true, ["node_modules"] = true, ["CMakeFiles"] = true, [".cache"] = true }
 
 local function project_root()

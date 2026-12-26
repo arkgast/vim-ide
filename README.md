@@ -137,7 +137,7 @@ ln -s build/compile_commands.json .
 cmake --build build
 ```
 
-For a plain Makefile project use `bear -- make`; for a few files, a `compile_flags.txt` with one flag per line (e.g. `-std=c++20`, `-Iinclude`).
+For a plain Makefile project use `bear -- make`; for a few files, a `compile_flags.txt` with one flag per line (e.g. `-std=c++20`, `-Iinclude`). Without any of them clangd still works with default flags (standard headers resolve), as long as the project has a `.git`, `CMakeLists.txt`, `Makefile` or `meson.build`; the file only tells the editor your include paths and flags, the build itself never needs it.
 
 - Format: on save with clang-format (the project's `.clang-format`; it also sorts includes)
 - `<leader>oi`: remove unused includes (and add missing ones when `.clangd` sets `Diagnostics: MissingIncludes: Strict`)
