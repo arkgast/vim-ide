@@ -169,6 +169,17 @@ require("lazy").setup({
     end,
   },
   {
+    -- Neovim Lua (this config, plugins) through osv, a DAP server running
+    -- inside the Neovim being debugged.
+    "jbyuki/one-small-step-for-vimkind",
+    dependencies = { "mfussenegger/nvim-dap" },
+    ft = "lua",
+    keys = { { "<leader>dL", desc = "Start Lua debug server in this Neovim (osv)" } },
+    config = function()
+      require("plugins.dap-lua")
+    end,
+  },
+  {
     "rcarriga/nvim-dap-ui",
     dependencies = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" },
     config = function()

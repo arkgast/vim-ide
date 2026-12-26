@@ -24,6 +24,7 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>de` | Evaluate the expression under the cursor / selection |
 | `<leader>du` | Toggle the debugger UI |
 | `<leader>dX` | Clear all breakpoints |
+| `<leader>dL` | Start the Lua debug server (osv) in this Neovim, to attach from another one |
 | `<leader>dt` / `<leader>dT` | Debug nearest / last test (Go and Python buffers) |
 
 ### Tests (`<leader>t`, neotest)
@@ -120,6 +121,11 @@ Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE
 - Django: `<leader>dc` → **Django: runserver**, breakpoints in views and templates
 - Debug a test: cursor in the test, `<leader>dt` (`<leader>dT` repeats the last one)
 - Attach: start the app with `python -m debugpy --listen 5678 --wait-for-client app.py`, then `<leader>dc` → **Attach to debugpy (port 5678)**
+
+## Lua debugging
+
+- Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (runs it in a fresh headless Neovim; the project's `lua/` modules resolve)
+- Debug this config or a plugin: in the Neovim to debug press `<leader>dL`; in a second Neovim set breakpoints, `<leader>dc` → **Attach to Neovim (port 8086)**, then trigger the code in the first one
 
 ## Go quick start
 

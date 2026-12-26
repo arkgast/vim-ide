@@ -68,7 +68,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Auto-tagging for HTML/JSX files
   - Treesitter-based folding (files >100 KB skip highlighting, which is also stopped where Neovim's own ftplugin started it (lua, markdown, help, query), and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
-- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`), nvim-dap-python (debugpy) for Python and rustaceanvim (lldb-dap) for Rust
+- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`), nvim-dap-python (debugpy) for Python, osv for Lua (`lua/plugins/dap-lua.lua`) and rustaceanvim (lldb-dap) for Rust
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
 - **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer. Telescope maps `<CR>` to `select_tab` in every picker; telescope-ui-select (which backs `vim.ui.select`, e.g. the `<leader>dc` launch-config list) rebinds `<CR>` to `select_default` for its own picker, because the builtin `vim.ui.select` uses `inputlist()`, which noice draws without echoing input
@@ -382,6 +382,19 @@ neotest-golang tracks v2 releases (`version = "*"`). v2 needs the Go parser from
 - Saving a file with a missing import adds it.
 - `:lua print(require("dap").adapters.go ~= nil)` prints `true` in a Go buffer.
 - `<leader>tf` in a `_test.go` file marks each test passed/failed.
+
+## Lua Development
+
+Tooling: lua_ls (LSP, inlay hints, codelens), stylua (format on save), luacheck (nvim-lint), neotest-plenary (tests), osv / one-small-step-for-vimkind (debugging).
+
+### Debugging (osv)
+
+`lua/plugins/dap-lua.lua`, loaded on the first Lua buffer or on `<leader>dL`. osv is a DAP server that runs inside the Neovim being debugged; osv only answers DAP `attach`, so both configs attach:
+
+- **Launch file**: the adapter starts `nvim --headless --clean` with osv and the project root on the runtimepath (so `require` finds the project's `lua/` modules), the server blocking until nvim-dap attaches, then `:luafile` on the current file. Plain Lua scripts work too (they run on Neovim's LuaJIT). The adapter waits for osv's "Server started on port" line on the child's output; probing the port instead would not work, because osv takes the first connection as its client. Ending the session kills the child.
+- **Attach to Neovim (port 8086)**: for this config or a plugin, live. In the Neovim to debug, press `<leader>dL` (global; starts osv on port 8086); in a second Neovim open the file, set breakpoints, `<leader>dc` → this config, then trigger the code in the first one.
+
+Breakpoints are path-sensitive: set them in the file Neovim actually runs (for a plugin, the copy under `~/.local/share/nvim/lazy/`).
 
 ## C / C++ Development
 
