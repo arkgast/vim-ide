@@ -179,32 +179,35 @@ vim.api.nvim_create_autocmd("LspAttach", {
     -- Buffer local mappings.
     -- See `:help vim.lsp.*` for documentation on any of the below functions
     local opts = { buffer = bufnr }
-    map("n", "gD", lsp.buf.declaration, opts)
-    map("n", "gd", lsp.buf.definition, opts)
-    map("n", "gi", lsp.buf.implementation, opts)
-    map("n", "gr", lsp.buf.references, opts)
-    map("n", "gt", lsp.buf.type_definition, opts)
-    map("n", "ga", lsp.buf.code_action, opts)
-    map("n", "<leader>oi", organize_imports, opts)
-    map("n", "<leader>rn", lsp.buf.rename, opts)
-    map("n", "<leader>i", lsp.buf.hover, opts)
+    local function o(desc)
+      return vim.tbl_extend("force", opts, { desc = desc })
+    end
+    map("n", "gD", lsp.buf.declaration, o("Go to declaration"))
+    map("n", "gd", lsp.buf.definition, o("Go to definition"))
+    map("n", "gi", lsp.buf.implementation, o("Go to implementation"))
+    map("n", "gr", lsp.buf.references, o("References"))
+    map("n", "gt", lsp.buf.type_definition, o("Go to type definition"))
+    map("n", "ga", lsp.buf.code_action, o("Code actions"))
+    map("n", "<leader>oi", organize_imports, o("Organize imports"))
+    map("n", "<leader>rn", lsp.buf.rename, o("Rename symbol"))
+    map("n", "<leader>i", lsp.buf.hover, o("Hover"))
     -- Signature help: Neovim's default insert-mode <C-s>. (A normal-mode <C-i>
     -- map also captured <Tab> in most terminals and broke jumplist-forward.)
     vim.keymap.set("n", "<leader>=", function()
       vim.lsp.buf.format({ async = true })
-    end, opts)
+    end, o("Format buffer"))
 
     -- Inlay hints toggle
     map("n", "<leader>Th", function()
       vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
-    end, opts)
+    end, o("Toggle inlay hints"))
 
     -- Codelens actions
     if client and client:supports_method("textDocument/codeLens") then
-      map("n", "<leader>cl", vim.lsp.codelens.run, opts)
+      map("n", "<leader>cl", vim.lsp.codelens.run, o("Run codelens"))
       map("n", "<leader>cL", function()
         vim.lsp.codelens.enable(not vim.lsp.codelens.is_enabled({ bufnr = bufnr }), { bufnr = bufnr })
-      end, opts)
+      end, o("Toggle codelens"))
     end
   end,
 })

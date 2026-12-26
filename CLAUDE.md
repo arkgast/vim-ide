@@ -113,7 +113,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 ## Important Configuration Details
 
 - **Leader key**: Space (`<Space>`)
-- **Keymaps**: the user-facing keybinding reference for debugging, git, Go and the rest lives in `README.md`; keep it in sync when changing mappings. Never map a key that is also the start of longer mappings (e.g. `<leader>g` and `<leader>gd`): Neovim waits `timeoutlen`, then runs the short one. `<leader>d` (debug), `<leader>g` (git) and `<leader>x` (Trouble) are prefixes only, and `<C-r>` stays Vim's redo. Check with a headless dump of `nvim_get_keymap` that no `<leader>` lhs is a prefix of another.
+- **Keymaps**: the user-facing keybinding reference for debugging, git, Go and the rest lives in `README.md`; keep it in sync when changing mappings. Never map a key that is also the start of longer mappings (e.g. `<leader>g` and `<leader>gd`): Neovim waits `timeoutlen`, then runs the short one. `<leader>d` (debug), `<leader>g` (git) and `<leader>x` (Trouble) are prefixes only, and `<C-r>` stays Vim's redo. Check with a headless dump of `nvim_get_keymap` that no `<leader>` lhs is a prefix of another. Give every mapping a `desc`: which-key shows it, and a mapping without one shows up blank.
 - **Diagnostic displays**: Virtual text is disabled; diagnostics appear in floating windows on CursorHold
 - **Undo persistence**: Stored in `~/.config/nvim/undodir`
 - **Tab width**: Default 2 spaces (4 for Solidity, C#, Java, Python, Rust, PHP). Nginx and Make use literal tabs (`noexpandtab`) with width 4. Python uses Vim's built-in indent (treesitter indent is disabled for it) with `g.python_indent` set to black style: one shiftwidth inside brackets, closing bracket aligned with the line that opened it.

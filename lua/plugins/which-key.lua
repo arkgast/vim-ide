@@ -10,7 +10,7 @@ wk.setup({
 
 wk.add({
   { "<leader>A", group = "anchor/solana" },
-  { "<leader>c", group = "crates" },
+  { "<leader>c", group = "code / c++ / crates" },
   { "<leader>r", group = "rust" },
   { "<leader>s", group = "swap" },
   { "<leader>S", group = "session" },

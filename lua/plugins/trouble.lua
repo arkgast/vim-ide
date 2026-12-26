@@ -61,26 +61,26 @@ trouble.setup({
 -- Keybindings
 map("n", "<leader>xx", function()
   trouble.open()
-end)
+end, { desc = "Open Trouble" })
 
 -- Trouble v3 has one "diagnostics" mode; the v2 workspace_/document_
 -- names only print "Invalid mode". A buffer filter gives the document view.
 map("n", "<leader>xw", function()
   trouble.open("diagnostics")
-end)
+end, { desc = "Workspace diagnostics" })
 
 map("n", "<leader>xd", function()
   trouble.open({ mode = "diagnostics", filter = { buf = 0 } })
-end)
+end, { desc = "Buffer diagnostics" })
 
 map("n", "<leader>xq", function()
   trouble.open("quickfix")
-end)
+end, { desc = "Quickfix (Trouble)" })
 
 map("n", "<leader>xl", function()
   trouble.open("loclist")
-end)
+end, { desc = "Location list (Trouble)" })
 
 map("n", "gR", function()
   trouble.open("lsp_references")
-end)
+end, { desc = "References (Trouble)" })

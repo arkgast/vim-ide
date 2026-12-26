@@ -28,8 +28,8 @@ crates.setup({
     on_attach = function(client, bufnr)
       -- LSP keybindings for Cargo.toml
       local opts = { buffer = bufnr, silent = true }
-      vim.keymap.set("n", "K", crates.show_crate_popup, opts)
-      vim.keymap.set("n", "gd", crates.show_versions_popup, opts)
+      vim.keymap.set("n", "K", crates.show_crate_popup, vim.tbl_extend("force", opts, { desc = "Crate info" }))
+      vim.keymap.set("n", "gd", crates.show_versions_popup, vim.tbl_extend("force", opts, { desc = "Crate versions" }))
     end,
     actions = true, -- Enable code actions
     completion = true, -- Enable LSP completion
@@ -117,32 +117,87 @@ vim.api.nvim_create_autocmd("BufRead", {
     local opts = { buffer = true, silent = true }
 
     -- Show information
-    vim.keymap.set("n", "<leader>ct", crates.toggle, opts)
-    vim.keymap.set("n", "<leader>cr", crates.reload, opts)
+    vim.keymap.set("n", "<leader>ct", crates.toggle, vim.tbl_extend("force", opts, { desc = "Toggle crates" }))
+    vim.keymap.set("n", "<leader>cr", crates.reload, vim.tbl_extend("force", opts, { desc = "Reload crates" }))
 
     -- Show popups
-    vim.keymap.set("n", "<leader>cv", crates.show_versions_popup, opts)
-    vim.keymap.set("n", "<leader>cf", crates.show_features_popup, opts)
-    vim.keymap.set("n", "<leader>cd", crates.show_dependencies_popup, opts)
+    vim.keymap.set(
+      "n",
+      "<leader>cv",
+      crates.show_versions_popup,
+      vim.tbl_extend("force", opts, { desc = "Crate versions" })
+    )
+    vim.keymap.set(
+      "n",
+      "<leader>cf",
+      crates.show_features_popup,
+      vim.tbl_extend("force", opts, { desc = "Crate features" })
+    )
+    vim.keymap.set(
+      "n",
+      "<leader>cd",
+      crates.show_dependencies_popup,
+      vim.tbl_extend("force", opts, { desc = "Crate dependencies" })
+    )
 
     -- Update crates
-    vim.keymap.set("n", "<leader>cu", crates.update_crate, opts)
-    vim.keymap.set("v", "<leader>cu", crates.update_crates, opts)
-    vim.keymap.set("n", "<leader>ca", crates.update_all_crates, opts)
+    vim.keymap.set("n", "<leader>cu", crates.update_crate, vim.tbl_extend("force", opts, { desc = "Update crate" }))
+    vim.keymap.set(
+      "v",
+      "<leader>cu",
+      crates.update_crates,
+      vim.tbl_extend("force", opts, { desc = "Update selected crates" })
+    )
+    vim.keymap.set(
+      "n",
+      "<leader>ca",
+      crates.update_all_crates,
+      vim.tbl_extend("force", opts, { desc = "Update all crates" })
+    )
 
     -- Upgrade crates
-    vim.keymap.set("n", "<leader>cU", crates.upgrade_crate, opts)
-    vim.keymap.set("v", "<leader>cU", crates.upgrade_crates, opts)
-    vim.keymap.set("n", "<leader>cA", crates.upgrade_all_crates, opts)
+    vim.keymap.set("n", "<leader>cU", crates.upgrade_crate, vim.tbl_extend("force", opts, { desc = "Upgrade crate" }))
+    vim.keymap.set(
+      "v",
+      "<leader>cU",
+      crates.upgrade_crates,
+      vim.tbl_extend("force", opts, { desc = "Upgrade selected crates" })
+    )
+    vim.keymap.set(
+      "n",
+      "<leader>cA",
+      crates.upgrade_all_crates,
+      vim.tbl_extend("force", opts, { desc = "Upgrade all crates" })
+    )
 
     -- Open external links
-    vim.keymap.set("n", "<leader>cH", crates.open_homepage, opts)
-    vim.keymap.set("n", "<leader>cR", crates.open_repository, opts)
-    vim.keymap.set("n", "<leader>cD", crates.open_documentation, opts)
-    vim.keymap.set("n", "<leader>cC", crates.open_crates_io, opts)
+    vim.keymap.set("n", "<leader>cH", crates.open_homepage, vim.tbl_extend("force", opts, { desc = "Crate homepage" }))
+    vim.keymap.set(
+      "n",
+      "<leader>cR",
+      crates.open_repository,
+      vim.tbl_extend("force", opts, { desc = "Crate repository" })
+    )
+    vim.keymap.set(
+      "n",
+      "<leader>cD",
+      crates.open_documentation,
+      vim.tbl_extend("force", opts, { desc = "Crate documentation" })
+    )
+    vim.keymap.set("n", "<leader>cC", crates.open_crates_io, vim.tbl_extend("force", opts, { desc = "Open crates.io" }))
 
     -- Expand/collapse crates
-    vim.keymap.set("n", "<leader>ce", crates.expand_plain_crate_to_inline_table, opts)
-    vim.keymap.set("n", "<leader>cE", crates.extract_crate_into_table, opts)
+    vim.keymap.set(
+      "n",
+      "<leader>ce",
+      crates.expand_plain_crate_to_inline_table,
+      vim.tbl_extend("force", opts, { desc = "Expand crate to inline table" })
+    )
+    vim.keymap.set(
+      "n",
+      "<leader>cE",
+      crates.extract_crate_into_table,
+      vim.tbl_extend("force", opts, { desc = "Extract crate into table" })
+    )
   end,
 })
