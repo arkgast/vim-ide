@@ -54,7 +54,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 ### Formatting & Linting
 
 - **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Go runs `goimports` then `gofumpt` (same style as gopls' `gofumpt = true`), C/C++/Objective-C/CUDA use `clang-format` (project `.clang-format`, sorts includes), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer and clang-tidy inside clangd, so neither is in nvim-lint. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer and clang-tidy inside clangd, so neither is in nvim-lint. nvim-lint runs `luacheck` (Lua), `golangcilint` (Go) and `solhint` (Solidity; only projects with a `.solhint.json`, run from the project root via `cwd_markers`) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
 - **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
 ### Key Features
@@ -68,7 +68,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Auto-tagging for HTML/JSX files
   - Treesitter-based folding (files >100 KB skip highlighting, which is also stopped where Neovim's own ftplugin started it (lua, markdown, help, query), and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
-- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`), nvim-dap-python (debugpy) for Python, osv for Lua (`lua/plugins/dap-lua.lua`) and rustaceanvim (lldb-dap) for Rust
+- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`), nvim-dap-python (debugpy) for Python, osv for Lua (`lua/plugins/dap-lua.lua`) and rustaceanvim (lldb-dap) for Rust. Solidity has no DAP adapter: `<leader>dt` opens Foundry's own debugger (`lua/plugins/foundry.lua`)
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
 - **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer. Telescope maps `<CR>` to `select_tab` in every picker; telescope-ui-select (which backs `vim.ui.select`, e.g. the `<leader>dc` launch-config list) rebinds `<CR>` to `select_default` for its own picker, because the builtin `vim.ui.select` uses `inputlist()`, which noice draws without echoing input
@@ -382,6 +382,14 @@ neotest-golang tracks v2 releases (`version = "*"`). v2 needs the Go parser from
 - Saving a file with a missing import adds it.
 - `:lua print(require("dap").adapters.go ~= nil)` prints `true` in a Go buffer.
 - `<leader>tf` in a `_test.go` file marks each test passed/failed.
+
+## Solidity Development
+
+Tooling: nomicfoundation solidity-language-server (LSP; Hardhat and Foundry), `forge fmt` (format on save), solhint (nvim-lint), neotest-foundry (tests), Foundry's debugger (`lua/plugins/foundry.lua`, loaded from `init.lua` like `anchor.lua`), treesitter `solidity` parser.
+
+- **Lint**: solhint reads `.solhint.json` from the project root (e.g. `{"extends": "solhint:recommended"}`); without one it reports nothing.
+- **Tests**: neotest-foundry runs `forge test` for test functions (`test*`) in contracts that inherit `...Test`; `<leader>tt` / `<leader>tf` / `<leader>ts` as everywhere.
+- **Debugging**: the EVM has no DAP adapter, so `<leader>dc` and breakpoints don't apply. Foundry's debugger is a terminal UI that needs exactly one matching test: buffer-local `<leader>dt` takes the `test*`/`invariant*` function and contract under the cursor and runs `forge test --debug --match-path <file> --match-contract ^<C>$ --match-test ^<name>\(` in a new terminal tab at the `foundry.toml` root (forge matches the signature `name()`, hence `\(` rather than `$`). `<leader>dT` repeats the last one; neotest's `<leader>td` does the same in Solidity buffers. Quitting the debugger (`q`) closes the tab. Hardhat projects have no debugger.
 
 ## Lua Development
 

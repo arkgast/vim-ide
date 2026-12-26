@@ -417,6 +417,8 @@ require("lazy").setup({
       "nvim-neotest/neotest-plenary",
       -- Python: pytest (or unittest); DAP strategy uses debugpy.
       "nvim-neotest/neotest-python",
+      -- Solidity: Foundry tests (forge test); no DAP, see plugins/foundry.lua.
+      "llllvvuu/neotest-foundry",
       -- Go: runs tests through gotestsum (also installed by setup.sh; the
       -- build hook keeps it current on plugin updates); DAP strategy uses
       -- nvim-dap-go.

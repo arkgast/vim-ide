@@ -61,7 +61,10 @@ npm i -g fixjson
 
 ## Solidity
 npm install @nomicfoundation/solidity-language-server -g
-# forge fmt (conform) — Foundry: install manually, see https://getfoundry.sh
+# solhint (nvim-lint): lints projects that have a .solhint.json
+npm i -g solhint
+# forge fmt (conform), forge test (neotest-foundry), forge test --debug
+# (<leader>dt) — Foundry: install manually, see https://getfoundry.sh
 #   curl -L https://foundry.paradigm.xyz | bash && foundryup
 
 # Lua

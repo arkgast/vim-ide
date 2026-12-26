@@ -12,6 +12,7 @@ require("neotest").setup({
     require("neotest-golang")({ runner = "gotestsum" }),
     -- pytest when the project has it, else unittest; the project venv's
     -- python (same lookup as pyright); <leader>td debugs through debugpy
+    require("neotest-foundry"),
     require("neotest-python")({
       python = function(root)
         return require("python_venv").python(root) or "python3"
@@ -35,6 +36,11 @@ map("n", "<leader>tf", function()
   neotest.run.run(vim.fn.expand("%"))
 end, { desc = "Test file" })
 map("n", "<leader>td", function()
+  -- Foundry has no DAP adapter: its own debugger, in a terminal.
+  if vim.bo.filetype == "solidity" then
+    require("plugins.foundry").debug_nearest()
+    return
+  end
   neotest.run.run({ strategy = "dap" })
 end, { desc = "Debug nearest test" })
 map("n", "<leader>ts", function()

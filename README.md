@@ -25,7 +25,7 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>du` | Toggle the debugger UI |
 | `<leader>dX` | Clear all breakpoints |
 | `<leader>dL` | Start the Lua debug server (osv) in this Neovim, to attach from another one |
-| `<leader>dt` / `<leader>dT` | Debug nearest / last test (Go and Python buffers) |
+| `<leader>dt` / `<leader>dT` | Debug nearest / last test (Go, Python and Solidity buffers) |
 
 ### Tests (`<leader>t`, neotest)
 
@@ -39,7 +39,7 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>tw` | Re-run the file's tests on save |
 | `<leader>tx` | Stop running tests |
 
-Adapters: Jest, Vitest, Rust, plenary, Go (gotestsum) and Python (pytest, else unittest).
+Adapters: Jest, Vitest, Rust, plenary, Go (gotestsum), Python (pytest, else unittest) and Foundry (`forge test`).
 
 ### Git (`<leader>g`, `<leader>h`)
 
@@ -126,6 +126,13 @@ Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE
 
 - Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (runs it in a fresh headless Neovim; the project's `lua/` modules resolve)
 - Debug this config or a plugin: in the Neovim to debug press `<leader>dL`; in a second Neovim set breakpoints, `<leader>dc` → **Attach to Neovim (port 8086)**, then trigger the code in the first one
+
+## Solidity (Foundry) debugging
+
+There is no DAP debugger for the EVM; Foundry's own debugger opens instead:
+
+- Debug a test: cursor in a `test…` function, `<leader>dt` (or `<leader>td`); it opens `forge test --debug` for that one test in a new tab, `q` quits and closes it. `<leader>dT` repeats the last one
+- Lint with solhint: add a `.solhint.json` to the project (e.g. `{"extends": "solhint:recommended"}`)
 
 ## Go quick start
 

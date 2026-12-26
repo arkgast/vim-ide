@@ -7,6 +7,14 @@ local lint = require("lint")
 lint.linters_by_ft = {
   lua = { "luacheck" },
   go = { "golangcilint" },
+  -- only with a .solhint.json in the project (without one it reports nothing)
+  solidity = { "solhint" },
+}
+
+-- Linters that read their config from the working directory run from the
+-- project root rather than from wherever Neovim was started.
+local cwd_markers = {
+  solidity = { ".solhint.json", "foundry.toml", "hardhat.config.ts", "hardhat.config.js", ".git" },
 }
 
 -- Linter names for a filetype whose executable is installed, so a missing
@@ -35,9 +43,11 @@ vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
     if vim.bo[args.buf].buftype ~= "" then
       return
     end
-    local names = available_linters(vim.bo[args.buf].filetype)
+    local ft = vim.bo[args.buf].filetype
+    local names = available_linters(ft)
     if #names > 0 then
-      lint.try_lint(names)
+      local markers = cwd_markers[ft]
+      lint.try_lint(names, { cwd = markers and vim.fs.root(args.buf, markers) or nil })
     end
   end,
 })
