@@ -39,21 +39,22 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - `eslint`: vscode-eslint-language-server; defaults (cmd, root detection on eslint config files, `:LspEslintFixAll`) come from nvim-lspconfig's `lsp/eslint.lua`. `format = false` so it never formats.
   - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
   - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
-- **Custom commands**: a single global `:OrganizeImports` command dispatches on filetype for TypeScript, Go and Python (TS: ts_ls private command; tsgo/denols/gopls via `source.organizeImports` code action; Python: ruff CLI via conform, see Organize Imports). Server configs carry no `commands` table: in `vim.lsp.config` that field only handles server-issued commands
+- **Custom commands**: a single global `:OrganizeImports` command dispatches on filetype for TypeScript, Go, Python and C/C++ (TS: ts_ls private command; tsgo/denols/gopls via `source.organizeImports` code action; Python: ruff CLI via conform; C/C++: clangd's include quick fixes; see Organize Imports). Server configs carry no `commands` table: in `vim.lsp.config` that field only handles server-issued commands
 - **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
 - **Python**: Pyright roots on `manage.py`/`pyproject.toml`/etc.; `before_init` points `python.pythonPath` at the project's `.venv`/`venv` (else `$VIRTUAL_ENV`) so Django and other deps resolve without activating the venv. `ruff` LSP adds lint diagnostics and fixes. `lua/python_venv.lua` is the shared lookup: the project venv's copy of python/ruff/black wins over the global one (pyright, ruff LSP, conform black and `ruff_imports`)
 - **Rust**: rust-analyzer is configured by rustaceanvim, not here (see Rust Development)
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`; `gofumpt = true` and staticcheck enabled (see Go Development)
 - **Solidity**: Configured for both Hardhat and Foundry projects
-- **C/C++**: clangd configured to detect `compile_commands.json`, `compile_flags.txt`
+- **C/C++**: clangd configured to detect `compile_commands.json`, `compile_flags.txt`, `.clangd` (see C / C++ Development). clangd takes no LSP `settings`: its options live in the project's `.clangd`
+- **CMake**: `neocmake` (neocmakelsp) for `CMakeLists.txt` / `*.cmake`
 - **Server activation**: All servers are enabled via `vim.lsp.enable()` call at the end of the file
 - **Inlay Hints**: Configured for all supported language servers (TypeScript, Deno, Go, Python, C/C++, Lua) with automatic enabling on LspAttach
 - **Codelens**: Configured for Go and Lua language servers enabled via `vim.lsp.codelens.enable()` (auto-refreshed by Neovim)
 
 ### Formatting & Linting
 
-- **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Go runs `goimports` then `gofumpt` (same style as gopls' `gofumpt = true`), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer, so it's not in nvim-lint either. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
+- **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Go runs `goimports` then `gofumpt` (same style as gopls' `gofumpt = true`), C/C++/Objective-C/CUDA use `clang-format` (project `.clang-format`, sorts includes), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer and clang-tidy inside clangd, so neither is in nvim-lint. nvim-lint runs `luacheck` (Lua) and `golangcilint` (Go) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
 - **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
 ### Key Features
@@ -171,7 +172,7 @@ Note: with the Go grammar on `main` (a maintained fork of tree-sitter-go), state
 - `gr`: Show references
 - `gt`: Go to type definition
 - `ga`: Show code actions
-- `<leader>oi`: Organize imports (TypeScript/JavaScript/Go/Python)
+- `<leader>oi`: Organize imports (TypeScript/JavaScript/Go/Python/C/C++)
 - `<leader>rn`: Rename symbol
 - `<leader>i`: Show hover information
 - `<C-s>` (insert mode, Neovim default): Show signature help
@@ -208,6 +209,7 @@ Note: with the Go grammar on `main` (a maintained fork of tree-sitter-go), state
 - **TypeScript/JavaScript (ts_ls)**: Uses `_typescript.organizeImports` command to sort and remove unused imports
 - **Go (gopls)**: Uses `source.organizeImports` code action to organize imports with goimports logic
 - **Python (ruff)**: Removes unused imports (F401) and sorts them (I) via the conform formatter `ruff_imports` (`ruff check --fix-only --select F401,I`), honoring the project's ruff config; falls back to pyright's `pyright.organizeimports` (sort only) when ruff isn't installed
+- **C/C++ (clangd)**: clangd has no `source.organizeImports`; applies its `unused-includes` quick fix (the fix-all "remove all unused includes" when two or more are unused) and `missing-includes` when the project's `.clangd` sets `Diagnostics: MissingIncludes: Strict`. clang-format sorts includes on save
 
 The organize imports function automatically detects the current buffer's filetype and calls the appropriate language server command.
 
@@ -380,6 +382,29 @@ neotest-golang tracks v2 releases (`version = "*"`). v2 needs the Go parser from
 - Saving a file with a missing import adds it.
 - `:lua print(require("dap").adapters.go ~= nil)` prints `true` in a Go buffer.
 - `<leader>tf` in a `_test.go` file marks each test passed/failed.
+
+## C / C++ Development
+
+Tooling: clangd (LSP, clang-tidy, include diagnostics, inlay hints), clang-format (conform, on save), lldb-dap (debugging, `lua/plugins/dap-cpp.lua`), clangd_extensions.nvim (`lua/plugins/clangd-extensions.lua`, loaded on C/C++ buffers), neocmakelsp (CMake), treesitter `c`, `cpp`, `cmake`, `make` parsers. Filetypes: `c`, `cpp`, `objc`, `objcpp`, `cuda`.
+
+### Machine setup
+
+`brew install llvm cmake neocmakelsp bear` (llvm is keg-only: put `$(brew --prefix llvm)/bin` on PATH, so `clangd` and `clang-format` are Homebrew's, not Xcode's). lldb-dap comes with Xcode; setup.sh links it into `~/.local/bin` (Rust uses the same one).
+
+### Per project
+
+clangd needs the compile flags: `compile_commands.json` in the root (CMake: `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`, then `ln -s build/compile_commands.json .`; Make: `bear -- make`), or a `compile_flags.txt`. Optional: `.clang-format`, `.clang-tidy`, and `.clangd` (e.g. `Diagnostics: MissingIncludes: Strict`).
+
+### Keymaps (buffer-local, C/C++ buffers)
+
+- `<leader>ch`: Switch source / header
+- `<leader>ci`: Symbol info
+- `<leader>cy`: Type hierarchy
+- `<leader>cx`: Show AST
+
+### Debugging
+
+The `lldb-dap` adapter has three configs: **Launch program** and **Launch program with arguments** look for the built executables (Mach-O/ELF) under the project root, newest first, and ask which when there are several (like Go's "Debug main package"); **Attach to process** picks a running process. Build with `-g` (CMake `Debug`).
 
 ## Python / Django Development
 

@@ -127,12 +127,12 @@ go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2
 ### Language server (CLI only: no proto LSP is configured in Neovim)
 go install github.com/bufbuild/buf-language-server/cmd/bufls@latest
 
-# C/C++ (clangd; add "$(brew --prefix llvm)/bin" to PATH, llvm is keg-only)
-brew install llvm
-
-## Make this part of env
-## cmake -DCMAKE_EXPORT_COMPILE_COMMANDS=1
-## ln -s ~/myproject-build/compile_commands.json ~/myproject/
+# C/C++: clangd, clang-format, clang-tidy (add "$(brew --prefix llvm)/bin" to
+# PATH, llvm is keg-only); debugger is lldb-dap (see Rust above).
+# Per project, clangd needs compile_commands.json in the root, see CLAUDE.md.
+brew install llvm cmake neocmakelsp
+# compile_commands.json for Makefile projects: `bear -- make`
+brew install bear
 
 # Tailwind
 npm install -g @tailwindcss/language-server

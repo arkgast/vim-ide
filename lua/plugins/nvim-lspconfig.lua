@@ -83,6 +83,51 @@ local function py_organize_imports()
   })
 end
 
+-- C/C++: clangd has no source.organizeImports; apply its include fixes
+-- (unused-includes, plus missing-includes when the project's .clangd sets
+-- Diagnostics.MissingIncludes). Each kind has a fix-all ("remove all unused
+-- includes") once two or more includes are affected, else a single fix.
+-- clang-format sorts the includes on save (SortIncludes).
+local c_include_codes = { ["unused-includes"] = true, ["missing-includes"] = true }
+local function c_organize_imports()
+  local client = lsp.get_clients({ bufnr = 0, name = "clangd" })[1]
+  if not client then
+    vim.notify("clangd is not attached to this buffer", vim.log.levels.WARN)
+    return
+  end
+  local diagnostics = {}
+  for _, d in ipairs(vim.diagnostic.get(0)) do
+    if c_include_codes[d.code] and d.user_data and d.user_data.lsp then
+      table.insert(diagnostics, d.user_data.lsp)
+    end
+  end
+  if #diagnostics == 0 then
+    return
+  end
+  local params = {
+    textDocument = lsp.util.make_text_document_params(0),
+    range = { start = { line = 0, character = 0 }, ["end"] = { line = api.nvim_buf_line_count(0), character = 0 } },
+    context = { diagnostics = diagnostics, only = { "quickfix" } },
+  }
+  local res = client:request_sync("textDocument/codeAction", params, 1000, 0)
+  -- per diagnostic code: the fix-all if offered, else the one single fix
+  local chosen = {}
+  for _, action in ipairs(res and res.result or {}) do
+    local code = action.edit and action.diagnostics and action.diagnostics[1] and action.diagnostics[1].code
+    if code and c_include_codes[code] then
+      local fix_all = action.title:match("^remove all") or action.title:match("^add all")
+      if not chosen[code] or (fix_all and not chosen[code].fix_all) then
+        chosen[code] = { edit = action.edit, fix_all = fix_all }
+      end
+    end
+  end
+  for _, c in pairs(chosen) do
+    lsp.util.apply_workspace_edit(c.edit, client.offset_encoding)
+  end
+end
+
+local c_filetypes = { "c", "cpp", "objc", "objcpp", "cuda" }
+
 -- Universal organize imports function that detects filetype
 local function organize_imports()
   local ft = vim.bo.filetype
@@ -92,6 +137,8 @@ local function organize_imports()
     go_organize_imports()
   elseif ft == "python" then
     py_organize_imports()
+  elseif vim.tbl_contains(c_filetypes, ft) then
+    c_organize_imports()
   else
     vim.notify("Organize imports not supported for filetype: " .. ft, vim.log.levels.WARN)
   end
@@ -503,17 +550,19 @@ vim.lsp.config.clangd = {
   cmd = { "clangd" },
   root_markers = { "compile_commands.json", "compile_flags.txt", ".clangd", ".git" },
   workspace_required = true,
-  filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
-  settings = {
-    clangd = {
-      InlayHints = {
-        Designators = true,
-        Enabled = true,
-        ParameterNames = true,
-        DeducedTypes = true,
-      },
-    },
-  },
+  filetypes = c_filetypes,
+  -- clangd takes no LSP settings: inlay hints (designators, parameter names,
+  -- deduced types), clang-tidy and include diagnostics are on by default and
+  -- are tuned per project in .clangd / .clang-tidy.
+}
+
+-- cmake (neocmakelsp; completion needs snippetSupport, which cmp provides)
+vim.lsp.config.neocmake = {
+  capabilities = capabilities,
+  cmd = { "neocmakelsp", "stdio" },
+  root_markers = { ".neocmake.toml", "CMakePresets.json", ".git" },
+  workspace_required = true,
+  filetypes = { "cmake" },
 }
 
 -- c#
@@ -586,11 +635,12 @@ vim.lsp.enable({
   "ruff",
   "solidity",
   "clangd",
+  "neocmake",
   "csharp_ls",
   "lua_ls",
 })
 
 -- Create global OrganizeImports command
 vim.api.nvim_create_user_command("OrganizeImports", organize_imports, {
-  desc = "Organize imports for current buffer (TypeScript/JavaScript/Go/Python)",
+  desc = "Organize imports for current buffer (TypeScript/JavaScript/Go/Python/C/C++)",
 })

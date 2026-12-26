@@ -32,6 +32,12 @@ conform.setup({
     -- goimports adds/removes imports, gofumpt matches gopls (gofumpt = true)
     go = { "goimports", "gofumpt" },
     rust = { "rustfmt" },
+    -- clang-format honors the project's .clang-format (and sorts includes)
+    c = { "clang-format" },
+    cpp = { "clang-format" },
+    objc = { "clang-format" },
+    objcpp = { "clang-format" },
+    cuda = { "clang-format" },
     python = { "black" },
     htmldjango = { "djlint" },
     javascript = { "prettierd", "prettier", stop_after_first = true },

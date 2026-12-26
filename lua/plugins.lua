@@ -75,6 +75,7 @@ require("lazy").setup({
   -- c/c++
   {
     "p00f/clangd_extensions.nvim",
+    ft = { "c", "cpp", "objc", "objcpp", "cuda" },
     config = function()
       require("plugins.clangd-extensions")
     end,

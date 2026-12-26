@@ -67,7 +67,7 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 | `ga` | Code actions |
 | `<leader>i` | Hover |
 | `<leader>rn` | Rename |
-| `<leader>oi` | Organize imports |
+| `<leader>oi` | Organize imports (TS/JS, Go, Python, C/C++) |
 | `<leader>=` | Format buffer |
 | `<leader>Th` | Toggle inlay hints |
 | `<leader>cl` / `<leader>cL` | Run codelens / toggle codelens |
@@ -97,6 +97,15 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 
 `<C-r>` is Vim's redo (not remapped).
 
+### C / C++ (clangd buffers)
+
+| Keys | Action |
+|---|---|
+| `<leader>ch` | Switch between source and header |
+| `<leader>ci` | Symbol info |
+| `<leader>cy` | Type hierarchy |
+| `<leader>cx` | Show the AST |
+
 Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE.md`.
 
 ## JavaScript / TypeScript debugging
@@ -117,3 +126,21 @@ nvim main.go
 - Debug: `<leader>db` on a line, then `<leader>dc` → **Debug main package** (works from any file; asks which when there are several); step with `<leader>dn` / `<leader>di` / `<leader>do`
 - Nothing happens? Read the error with `:Noice history` (errors stay on screen 10 s)
 - Debug a test: cursor in the test, `<leader>dt`
+
+## C / C++ quick start
+
+clangd needs `compile_commands.json` in the project root to know the include paths and flags:
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+ln -s build/compile_commands.json .
+cmake --build build
+```
+
+For a plain Makefile project use `bear -- make`; for a few files, a `compile_flags.txt` with one flag per line (e.g. `-std=c++20`, `-Iinclude`).
+
+- Format: on save with clang-format (the project's `.clang-format`; it also sorts includes)
+- `<leader>oi`: remove unused includes (and add missing ones when `.clangd` sets `Diagnostics: MissingIncludes: Strict`)
+- Lint: clang-tidy runs inside clangd, with the checks in the project's `.clang-tidy`
+- Debug: build with debug info (`-g`, CMake `Debug`), `<leader>db` on a line, then `<leader>dc` → **Launch program** (finds the built executables under the project, newest first; asks which when there are several), **Launch program with arguments**, or **Attach to process**
+- `CMakeLists.txt` gets completion and hover from neocmakelsp

@@ -28,6 +28,8 @@ ts.install({
   "htmldjango",
   "c",
   "cpp",
+  "cmake",
+  "make",
   "c_sharp",
   "html",
   "css",
