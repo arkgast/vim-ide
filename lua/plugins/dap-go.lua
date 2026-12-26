@@ -31,6 +31,9 @@ table.insert(dap.configurations.go, 1, {
   name = "Debug main package",
   request = "launch",
   cwd = module_root,
+  -- Delve builds from its own cwd (where Neovim started); outside the module
+  -- that fails with "go.mod file not found"
+  dlvCwd = module_root,
   program = function()
     local root = module_root()
     local dirs, err = main_packages(root)
