@@ -136,6 +136,8 @@ go install github.com/bufbuild/buf-language-server/cmd/bufls@latest
 # PATH, llvm is keg-only); debugger is lldb-dap (see Rust above).
 # Per project, clangd needs compile_commands.json in the root, see CLAUDE.md.
 brew install llvm cmake neocmakelsp
+# offline CMake reference: :CMakeDoc, <leader>cD in CMake files, :Man cmake-commands
+brew install cmake-docs
 # compile_commands.json for Makefile projects: `bear -- make`
 brew install bear
 

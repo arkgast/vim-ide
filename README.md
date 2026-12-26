@@ -98,7 +98,7 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 
 `<C-r>` is Vim's redo (not remapped).
 
-### C / C++ (clangd buffers)
+### C / C++ and CMake (buffer-local)
 
 | Keys | Action |
 |---|---|
@@ -106,6 +106,7 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 | `<leader>ci` | Symbol info |
 | `<leader>cy` | Type hierarchy |
 | `<leader>cx` | Show the AST |
+| `<leader>cD` | CMake docs for the word under the cursor (CMake buffers) |
 
 Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE.md`.
 
@@ -163,4 +164,4 @@ For a plain Makefile project use `bear -- make`; for a few files, a `compile_fla
 - `<leader>oi`: remove unused includes (and add missing ones when `.clangd` sets `Diagnostics: MissingIncludes: Strict`)
 - Lint: clang-tidy runs inside clangd, with the checks in the project's `.clang-tidy`
 - Debug: build with debug info (`-g`, CMake `Debug`), `<leader>db` on a line, then `<leader>dc` → **Launch program** (finds the built executables under the project, newest first; asks which when there are several), **Launch program with arguments**, or **Attach to process**
-- `CMakeLists.txt` gets completion and hover from neocmakelsp
+- `CMakeLists.txt` gets completion and hover from neocmakelsp; offline reference (`brew install cmake-docs`): `<leader>cD` on a command or variable opens its page in the browser, `:CMakeDoc <name>` (Tab completes, no name: fuzzy picker), or `:Man cmake-commands`

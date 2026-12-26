@@ -46,7 +46,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **Go**: Extended filetypes to include `gomod`, `gowork`, `gotmpl`; `gofumpt = true` and staticcheck enabled (see Go Development)
 - **Solidity**: Configured for both Hardhat and Foundry projects
 - **C/C++**: clangd roots on `compile_commands.json`, `compile_flags.txt`, `.clangd`, `.git`, then `CMakeLists.txt` / `Makefile` / `meson.build` (priority order, so a project without git still gets clangd; see C / C++ Development). clangd takes no LSP `settings`: its options live in the project's `.clangd`
-- **CMake**: `neocmake` (neocmakelsp) for `CMakeLists.txt` / `*.cmake`
+- **CMake**: `neocmake` (neocmakelsp) for `CMakeLists.txt` / `*.cmake`; offline reference from cmake-docs in `lua/plugins/cmake-docs.lua` (see C / C++ Development)
 - **Server activation**: All servers are enabled via `vim.lsp.enable()` call at the end of the file
 - **Inlay Hints**: Configured for all supported language servers (TypeScript, Deno, Go, Python, C/C++, Lua) with automatic enabling on LspAttach
 - **Codelens**: Configured for Go and Lua language servers enabled via `vim.lsp.codelens.enable()` (auto-refreshed by Neovim)
@@ -410,7 +410,7 @@ Tooling: clangd (LSP, clang-tidy, include diagnostics, inlay hints), clang-forma
 
 ### Machine setup
 
-`brew install llvm cmake neocmakelsp bear` (llvm is keg-only: put `$(brew --prefix llvm)/bin` on PATH, so `clangd` and `clang-format` are Homebrew's, not Xcode's). lldb-dap comes with Xcode; setup.sh links it into `~/.local/bin` (Rust uses the same one).
+`brew install llvm cmake neocmakelsp cmake-docs bear` (llvm is keg-only: put `$(brew --prefix llvm)/bin` on PATH, so `clangd` and `clang-format` are Homebrew's, not Xcode's). lldb-dap comes with Xcode; setup.sh links it into `~/.local/bin` (Rust uses the same one).
 
 ### Per project
 
@@ -422,6 +422,15 @@ clangd needs the compile flags: `compile_commands.json` in the root (CMake: `-DC
 - `<leader>ci`: Symbol info
 - `<leader>cy`: Type hierarchy
 - `<leader>cx`: Show AST
+
+### CMake reference (cmake-docs)
+
+`lua/plugins/cmake-docs.lua` (loaded from `init.lua`) opens Homebrew's cmake-docs HTML pages (`<prefix>/share/doc/cmake/html`, one per command, variable, property, module and policy) in the browser:
+
+- `:CMakeDoc <name>`: Tab completes over all pages; without a name, a fuzzy picker (telescope-ui-select) over all of them
+- `<leader>cD` (buffer-local, CMake buffers): the page for the word under the cursor, like crates.nvim's `<leader>cD` in Cargo.toml
+- Lookup order: command (lowercased: commands are case-insensitive), variable, target property, module, policy, env var, other properties, generators, manuals. Language-specific names fall back to the generic page (`CMAKE_CXX_FLAGS` → `CMAKE_LANG_FLAGS`)
+- The same reference as man pages: `:Man cmake-commands`, `:Man cmake-variables`, ... Hover (`<leader>i`) in CMake buffers comes from neocmakelsp
 
 ### Debugging
 
