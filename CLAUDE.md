@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is a personal Neovim configuration written in Lua, using lazy.nvim as the plugin manager. The setup is designed as a full-featured IDE with support for multiple programming languages including TypeScript/JavaScript (both Node.js and Deno), Rust, Go, Python, Solidity, C/C++, C#, and Lua.
+This is a personal Neovim configuration written in Lua, using lazy.nvim as the plugin manager. The setup is designed as a full-featured IDE with support for multiple programming languages including TypeScript/JavaScript, Rust, Go, Python, Solidity, C/C++, C#, and Lua.
 
 **Note**: This configuration needs Neovim 0.12+ (nvim-treesitter's `main` branch requires it) and uses the `vim.lsp.config` API instead of the deprecated `require('lspconfig')` framework.
 
@@ -32,14 +32,12 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **Root markers**: Uses `root_markers` array with `.git` as fallback for better project detection. No dependency on `lspconfig.util` — root resolution uses built-in `vim.fs.root` when a function form is required.
 - **Workspace required**: Most servers set `workspace_required = true` so they don't attach to single files outside a project root.
 - **Multi-runtime JavaScript/TypeScript**: Disambiguates via root detection:
-  - `ts_ls` / `tsgo`: share a `root_dir` (`ts_root_dir(server)`) that returns nil if a Deno marker is found, otherwise resolves `package.json` / `tsconfig.json` / `jsconfig.json` / `.git`, then claims the project only if it is assigned to that server. One TS server per project:
+  - `ts_ls` / `tsgo`: share a `root_dir` (`ts_root_dir(server)`) that resolves `package.json` / `tsconfig.json` / `jsconfig.json` / `.git`, then claims the project only if it is assigned to that server. One TS server per project:
     - `vim.g.ts_server = "auto"` (default): `tsgo` when the project's own `node_modules/typescript` is v7+ (TS 7 ships no tsserver) or it has a local `tsgo`; otherwise `ts_ls`. Falls back to `ts_ls` with a warning if no tsgo binary is found.
     - `:TsServer [auto|ts_ls|tsgo]` switches and restarts the servers.
     - tsgo cmd: project `node_modules/.bin/tsgo`, else the project's TS 7 `tsc --lsp --stdio`, else global `tsgo` (`@typescript/native-preview`).
   - `eslint`: vscode-eslint-language-server; defaults (cmd, root detection on eslint config files, `:LspEslintFixAll`) come from nvim-lspconfig's `lsp/eslint.lua`. `format = false` so it never formats.
-  - `denols`: `root_markers = { "deno.json", "deno.jsonc", "deno.lock" }`
-  - `denols` also installs a per-client `textDocument/publishDiagnostics` handler that filters TS error 2686 ("React must be in scope") for Preact/Fresh projects
-- **Custom commands**: a single global `:OrganizeImports` command dispatches on filetype for TypeScript, Go, Python and C/C++ (TS: ts_ls private command; tsgo/denols/gopls via `source.organizeImports` code action; Python: ruff CLI via conform; C/C++: clangd's include quick fixes; see Organize Imports). Server configs carry no `commands` table: in `vim.lsp.config` that field only handles server-issued commands
+- **Custom commands**: a single global `:OrganizeImports` command dispatches on filetype for TypeScript, Go, Python and C/C++ (TS: ts_ls private command; tsgo/gopls via `source.organizeImports` code action; Python: ruff CLI via conform; C/C++: clangd's include quick fixes; see Organize Imports). Server configs carry no `commands` table: in `vim.lsp.config` that field only handles server-issued commands
 - **File renames update imports**: nvim-lsp-file-operations (a dependency of nvim-lspconfig) sends `workspace/willRenameFiles` when renaming in nvim-tree; its capabilities are merged into `capabilities`
 - **Python**: Pyright roots on `manage.py`/`pyproject.toml`/etc.; `before_init` points `python.pythonPath` at the project's `.venv`/`venv` (else `$VIRTUAL_ENV`) so Django and other deps resolve without activating the venv. `ruff` LSP adds lint diagnostics and fixes. `lua/python_venv.lua` is the shared lookup: the project venv's copy of python/ruff/black wins over the global one (pyright, ruff LSP, conform black and `ruff_imports`)
 - **Rust**: rust-analyzer is configured by rustaceanvim, not here (see Rust Development)
@@ -48,14 +46,14 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
 - **C/C++**: clangd roots on `compile_commands.json`, `compile_flags.txt`, `.clangd`, `.git`, then `CMakeLists.txt` / `Makefile` / `meson.build` (priority order, so a project without git still gets clangd; see C / C++ Development). clangd takes no LSP `settings`: its options live in the project's `.clangd`
 - **CMake**: `neocmake` (neocmakelsp) for `CMakeLists.txt` / `*.cmake`; offline reference from cmake-docs in `lua/plugins/cmake-docs.lua` (see C / C++ Development)
 - **Server activation**: All servers are enabled via `vim.lsp.enable()` call at the end of the file
-- **Inlay Hints**: Configured for all supported language servers (TypeScript, Deno, Go, Python, C/C++, Lua) with automatic enabling on LspAttach
+- **Inlay Hints**: Configured for all supported language servers (TypeScript, Go, Python, C/C++, Lua) with automatic enabling on LspAttach
 - **Codelens**: Configured for Go and Lua language servers enabled via `vim.lsp.codelens.enable()` (auto-refreshed by Neovim)
 
 ### Formatting & Linting
 
 - **Formatting**: Handled by conform.nvim (`lua/plugins/conform.lua`) with format-on-save and format-after-save for slow formatters. Python uses `black` (the project venv's black if present, else the global one; see `lua/python_venv.lua`), Django templates (`htmldjango`) use `djlint`, TypeScript/TSX uses `prettierd` (falling back to `prettier`), Go runs `goimports` then `gofumpt` (same style as gopls' `gofumpt = true`), C/C++/Objective-C/CUDA use `clang-format` (project `.clang-format`, sorts includes), Solidity uses `forge fmt`, Nginx uses `nginxfmt` (installed via `pip3 install nginxfmt` in setup.sh).
-- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP, Deno via denols (`deno.lint = true`). Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer and clang-tidy inside clangd, so neither is in nvim-lint. nvim-lint runs `luacheck` (Lua), `golangcilint` (Go) and `solhint` (Solidity; only projects with a `.solhint.json`, run from the project root via `cwd_markers`) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
-- **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/denols/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
+- **Linting**: JS/TS linting comes from language servers — ESLint via the `eslint` LSP. Python linting comes from the `ruff` LSP (`ruff server`, hover disabled so pyright owns it). nvim-lint (`lua/plugins/nvim-lint.lua`) holds no JS/TS or Python linters. Rust's clippy runs inside rust-analyzer and clang-tidy inside clangd, so neither is in nvim-lint. nvim-lint runs `luacheck` (Lua), `golangcilint` (Go) and `solhint` (Solidity; only projects with a `.solhint.json`, run from the project root via `cwd_markers`) on BufReadPost/BufWritePost/InsertLeave, and only linters whose executable is installed. `.luacheckrc` sets `std = "luajit"` and the `vim` global for this repo. luacheck comes from Homebrew (`brew install luacheck`); a `luarocks install` builds it for brew's Lua 5.5, where luacheck 1.2.0 crashes.
+- **Completion (nvim-cmp)**: `<CR>` only confirms an explicitly selected item (`select = false`, `preselect = None`); Tab/S-Tab jump only within the current snippet (`locally_jumpable`). ts_ls/tsgo use `completeFunctionCalls`. `lua/import_context.lua` detects import/export specifier lists: there, cmp_autopairs adds no `()` and a call snippet inserted by the server is stripped back to the bare name.
 
 ### Key Features
 
@@ -108,7 +106,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 
 - Add formatter to `formatters_by_ft` in conform.lua
 - Add linter to `linters_by_ft` in nvim-lint.lua (use nvim-lint's linter name, e.g. `golangcilint`, not the binary name)
-- For custom formatters, define them in the `formatters` table (see forge, deno, black examples)
+- For custom formatters, define them in the `formatters` table (see forge, black examples)
 
 ## Important Configuration Details
 
@@ -186,7 +184,6 @@ Note: with the Go grammar on `main` (a maintained fork of tree-sitter-go), state
 
 **Note**: Inlay hints are initialized but disabled by default when an LSP server attaches. Use `<leader>Th` to toggle them on/off. Supported servers include:
 - **TypeScript/JavaScript (ts_ls)**: Parameter names, types, return types, enum values, property types, variable types
-- **Deno (denols)**: Parameter names, types, return types, enum values, property types, variable types
 - **Go (gopls)**: Variable types, literal field names, literal types, constant values, type parameters, parameter names, range variable types
 - **Python (pyright)**: Variable types, return types, call argument names, parameter types
 - **C/C++ (clangd)**: Designators, parameter names, deduced types

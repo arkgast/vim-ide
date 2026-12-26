@@ -2,7 +2,6 @@ local map = vim.keymap.set
 local api = vim.api
 local lsp = vim.lsp
 
-local deno_markers = { "deno.json", "deno.jsonc", "deno.lock" }
 local ts_markers = { "package.json", "tsconfig.json", "jsconfig.json", ".git" }
 
 -- Run a command on the named client attached to the current buffer.
@@ -48,8 +47,8 @@ local function code_action_organize_imports(name)
   end
 end
 
--- TypeScript/JavaScript: ts_ls uses its private command; tsgo and denols
--- expose organize imports as a code action.
+-- TypeScript/JavaScript: ts_ls uses its private command; tsgo exposes
+-- organize imports as a code action.
 local function ts_organize_imports()
   if lsp.get_clients({ bufnr = 0, name = "ts_ls" })[1] then
     exec_cmd("ts_ls", {
@@ -57,10 +56,8 @@ local function ts_organize_imports()
       arguments = { api.nvim_buf_get_name(0) },
       title = "",
     })
-  elseif lsp.get_clients({ bufnr = 0, name = "tsgo" })[1] then
-    code_action_organize_imports("tsgo")
   else
-    code_action_organize_imports("denols")
+    code_action_organize_imports("tsgo")
   end
 end
 
@@ -264,14 +261,11 @@ local function ts_server_for(root)
   return want
 end
 
--- root_dir for ts_ls/tsgo: skip Deno projects, then only claim the project if
--- it is assigned to this server.
+-- root_dir for ts_ls/tsgo: only claim the project if it is assigned to this
+-- server.
 local function ts_root_dir(server)
   return function(bufnr, on_dir)
     local fname = vim.api.nvim_buf_get_name(bufnr)
-    if vim.fs.root(fname, deno_markers) then
-      return
-    end
     local r = vim.fs.root(fname, ts_markers)
     if r and ts_server_for(r) == server then
       on_dir(r)
@@ -367,50 +361,6 @@ vim.lsp.config.eslint = {
   settings = {
     -- conform/prettier formats; keep eslint out of vim.lsp.buf.format()
     format = false,
-  },
-}
-
-vim.lsp.config.denols = {
-  capabilities = capabilities,
-  cmd = { "deno", "lsp" },
-  root_markers = deno_markers,
-  workspace_required = true,
-  filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
-  settings = {
-    deno = {
-      enable = true,
-      lint = true,
-      unstable = true,
-      suggest = { completeFunctionCalls = true },
-      codeLens = {
-        implementations = true,
-        references = true,
-        referencesAllFunctions = true,
-      },
-      inlayHints = {
-        parameterNames = { enabled = "all" }, -- 'none' | 'literals' | 'all'
-        parameterTypes = { enabled = true },
-        variableTypes = { enabled = true },
-        propertyDeclarationTypes = { enabled = true },
-        functionLikeReturnTypes = { enabled = true },
-        enumMemberValues = { enabled = true },
-      },
-    },
-  },
-  init_options = {
-    lint = true,
-    unstable = true,
-  },
-  handlers = {
-    -- Filter "React must be in scope" (TS 2686) for Preact/Fresh projects.
-    ["textDocument/publishDiagnostics"] = function(err, result, ctx, config)
-      if result and result.diagnostics then
-        result.diagnostics = vim.tbl_filter(function(d)
-          return d.code ~= 2686
-        end, result.diagnostics)
-      end
-      return vim.lsp.handlers["textDocument/publishDiagnostics"](err, result, ctx, config)
-    end,
   },
 }
 
@@ -636,7 +586,6 @@ vim.lsp.enable({
   "ts_ls",
   "tsgo",
   "eslint",
-  "denols",
   "tailwindcss",
   "gopls",
   "pyright",

@@ -1,7 +1,7 @@
 local lint = require("lint")
 
 -- Only linters that add something no language server already reports:
---   JS/TS  -> `eslint` LSP / denols (settings.deno.lint = true)
+--   JS/TS  -> `eslint` LSP
 --   Python -> `ruff` LSP (types from pyright)
 --   Rust   -> rust-analyzer runs clippy on save (rustaceanvim check.command)
 lint.linters_by_ft = {

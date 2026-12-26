@@ -75,11 +75,6 @@ conform.setup({
       stdin = true,
       cwd = require("conform.util").root_file({ "pyproject.toml", "ruff.toml", ".ruff.toml" }),
     },
-    deno = {
-      command = "deno",
-      args = { "fmt", "-" },
-      stdin = true,
-    },
     nginxfmt = {
       command = "nginxfmt",
       args = { "-" },

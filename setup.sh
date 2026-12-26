@@ -53,9 +53,6 @@ npm i -g vscode-langservers-extracted
 # on the default Node. Node 22.18+ is needed to debug .ts files directly.
 npm install -g @fsouza/prettierd prettier
 
-## Deno (denols, deno fmt/lint)
-brew install deno
-
 ## JSON
 npm i -g fixjson
 

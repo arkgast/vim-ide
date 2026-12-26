@@ -8,7 +8,7 @@ What each language gets. Formatting runs on save (`<leader>=` formats on demand)
 
 | Language | Language server | Format on save | Lint | `<leader>oi` | Tests (`<leader>t…`) | Debug (`<leader>dc`) | Debug a test |
 |---|---|---|---|---|---|---|---|
-| [JS / TS](#javascript--typescript-debugging) | ts_ls or tsgo, eslint, tailwind; denols for Deno | prettierd / prettier | ESLint (LSP), Deno lint | ✅ | Jest, Vitest | Launch file, Attach to process (Node) | `<leader>td` |
+| [JS / TS](#javascript--typescript-debugging) | ts_ls or tsgo, eslint, tailwind | prettierd / prettier | ESLint (LSP) | ✅ | Jest, Vitest | Launch file, Attach to process (Node) | `<leader>td` |
 | [Go](#go-quick-start) | gopls | goimports + gofumpt | golangci-lint, staticcheck | ✅ | gotestsum | Debug main package, … (Delve) | `<leader>dt` / `<leader>dT`, `<leader>td` |
 | [Rust](#rust-debugging) | rust-analyzer (rustaceanvim) | rustfmt | clippy (in rust-analyzer) | — | cargo test | Cargo build/test targets, `<leader>rd` (lldb-dap) | `<leader>td` |
 | [Python](#python-debugging) | pyright, ruff | black (`djlint` for Django templates) | ruff (LSP) | ✅ ruff | pytest, else unittest | Launch file, Django: runserver, Attach to debugpy | `<leader>dt` / `<leader>dT`, `<leader>td` |
