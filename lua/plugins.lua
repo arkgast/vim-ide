@@ -281,21 +281,6 @@ require("lazy").setup({
     end,
   },
 
-  -- ai
-  {
-    "yetone/avante.nvim",
-    build = "make",
-    dependencies = {
-      "nvim-lua/plenary.nvim",
-      "MunifTanjim/nui.nvim",
-      -- required: avante's command parser (`:Avante*` commands)
-      { "ColinKennedy/mega.cmdparse", dependencies = { "ColinKennedy/mega.logging" } },
-    },
-    config = function()
-      require("plugins.avante")
-    end,
-  },
-
   -- editing
   {
     "numToStr/Comment.nvim",
@@ -532,7 +517,7 @@ require("lazy").setup({
   },
   {
     "MeanderingProgrammer/render-markdown.nvim",
-    ft = { "markdown", "Avante" },
+    ft = "markdown",
     dependencies = {
       "nvim-treesitter/nvim-treesitter",
       "nvim-tree/nvim-web-devicons",

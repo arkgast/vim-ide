@@ -1,5 +1,5 @@
 require("render-markdown").setup({
-  file_types = { "markdown", "Avante" },
+  file_types = { "markdown" },
   heading = { sign = false },
   code = {
     sign = false,

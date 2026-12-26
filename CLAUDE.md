@@ -69,7 +69,6 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Treesitter-based folding (files >100 KB skip highlighting, which is also stopped where Neovim's own ftplugin started it (lua, markdown, help, query), and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
 - **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`), nvim-dap-python (debugpy) for Python, osv for Lua (`lua/plugins/dap-lua.lua`) and rustaceanvim (lldb-dap) for Rust. Solidity has no DAP adapter: `<leader>dt` opens Foundry's own debugger (`lua/plugins/foundry.lua`)
-- **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
 - **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer. Telescope maps `<CR>` to `select_tab` in every picker; telescope-ui-select (which backs `vim.ui.select`, e.g. the `<leader>dc` launch-config list) rebinds `<CR>` to `select_default` for its own picker, because the builtin `vim.ui.select` uses `inputlist()`, which noice draws without echoing input
 - **Tmux Integration**: vim-tmux-navigator for seamless pane navigation
@@ -114,7 +113,7 @@ When adding/modifying language servers in `lua/plugins/nvim-lspconfig.lua`:
 ## Important Configuration Details
 
 - **Leader key**: Space (`<Space>`)
-- **Keymaps**: the user-facing keybinding reference for debugging, git, Go and the rest lives in `README.md`; keep it in sync when changing mappings. Never map a key that is also the start of longer mappings (e.g. `<leader>g` and `<leader>gd`): Neovim waits `timeoutlen`, then runs the short one. `<leader>d` (debug), `<leader>g` (git), `<leader>a` (Avante) and `<leader>x` (Trouble) are prefixes only, and `<C-r>` stays Vim's redo. Check with a headless dump of `nvim_get_keymap` that no `<leader>` lhs is a prefix of another.
+- **Keymaps**: the user-facing keybinding reference for debugging, git, Go and the rest lives in `README.md`; keep it in sync when changing mappings. Never map a key that is also the start of longer mappings (e.g. `<leader>g` and `<leader>gd`): Neovim waits `timeoutlen`, then runs the short one. `<leader>d` (debug), `<leader>g` (git) and `<leader>x` (Trouble) are prefixes only, and `<C-r>` stays Vim's redo. Check with a headless dump of `nvim_get_keymap` that no `<leader>` lhs is a prefix of another.
 - **Diagnostic displays**: Virtual text is disabled; diagnostics appear in floating windows on CursorHold
 - **Undo persistence**: Stored in `~/.config/nvim/undodir`
 - **Tab width**: Default 2 spaces (4 for Solidity, C#, Java, Python, Rust, PHP). Nginx and Make use literal tabs (`noexpandtab`) with width 4. Python uses Vim's built-in indent (treesitter indent is disabled for it) with `g.python_indent` set to black style: one shiftwidth inside brackets, closing bracket aligned with the line that opened it.

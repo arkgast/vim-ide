@@ -24,5 +24,4 @@ require("aerial").setup({
   end,
 })
 
--- <leader>To, not <leader>a: Avante owns the <leader>a prefix
 vim.keymap.set("n", "<leader>To", "<cmd>AerialToggle!<CR>", { desc = "Toggle outline (aerial)" })

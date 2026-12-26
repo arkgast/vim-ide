@@ -26,7 +26,6 @@ wk.add({
   { "<leader>h", group = "hunks (gitsigns)" },
   { "<leader>x", group = "trouble" },
   { "<leader>d", group = "debug" },
-  { "<leader>a", group = "avante" },
   { "g", group = "goto" },
   { "]", group = "next" },
   { "[", group = "prev" },

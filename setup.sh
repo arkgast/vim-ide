@@ -158,10 +158,6 @@ brew install tree-sitter-cli # nvim-treesitter (main) builds parsers with it; no
 # https://www.nerdfonts.com/font-downloads
 brew install --cask font-dejavu-sans-mono-nerd-font
 
-# AI (avante.nvim -> Ollama at localhost:11434)
-brew install ollama
-ollama pull qwen2.5-coder:14b
-
 # Writing/lint CLIs (not wired into the Neovim config)
 npm i -g write-good
 uv tool install codespell

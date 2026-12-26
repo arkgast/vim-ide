@@ -91,7 +91,6 @@ In diff windows use Vim's `dp` (put) and `do` (get); in a 3-way `:Gvdiffsplit!` 
 | `<C-p>` / `<C-f>` | Find file / live grep (Telescope) |
 | `<C-n>` / `<leader>n` | Toggle file tree / reveal current file |
 | `<leader>To` | Toggle symbol outline (aerial) |
-| `<leader>a…` | Avante (AI) |
 | `<leader>u` | Undo tree (Mundo) |
 | `<leader>m` | Zen mode |
 | `<leader>S…` | Sessions: `Sl` load last, `Ss` save, `Sd` delete |
