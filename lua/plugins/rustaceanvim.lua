@@ -147,6 +147,24 @@ local function rustacean_setup()
 
     -- DAP: no adapter set, so rustaceanvim picks `codelldb` from PATH, else
     -- `lldb-dap` (setup.sh links Xcode's into ~/.local/bin).
+    -- The client config is the default minus `console = "integratedTerminal"`,
+    -- which rustaceanvim sets for lldb-dap: lldb-dap then starts the program
+    -- through a runInTerminal launcher and attaches to it, and that attach
+    -- times out here ("Failed to attach to the target process. Timed out
+    -- trying to get messages from the runInTerminal launcher"). Launched by
+    -- lldb-dap itself, the program's output goes to the dap console instead.
+    dap = {
+      configuration = function()
+        local codelldb = vim.fn.executable("codelldb") == 1
+        return {
+          name = "Rust debug client",
+          type = codelldb and "codelldb" or "lldb",
+          request = "launch",
+          stopOnEntry = false,
+          sourceLanguages = codelldb and { "rust" } or nil,
+        }
+      end,
+    },
 
     -- Tools configuration
     tools = {

@@ -273,7 +273,7 @@ rustaceanvim is the modern successor to rust-tools.nvim with enhanced rust-analy
 - **Clippy Integration**: Runs clippy with `--all` and `-W clippy::all` flags
 - **Proc Macros**: Full procedural macro support
 - **Experimental Diagnostics**: Enhanced error detection
-- **DAP Integration**: No adapter is configured, so rustaceanvim uses `codelldb` from PATH, else `lldb-dap` (setup.sh symlinks Xcode's into `~/.local/bin`)
+- **DAP Integration**: No adapter is configured, so rustaceanvim uses `codelldb` from PATH, else `lldb-dap` (setup.sh symlinks Xcode's into `~/.local/bin`). `dap.configuration` is set to rustaceanvim's default minus `console = "integratedTerminal"`: with it lldb-dap launches through a runInTerminal launcher whose attach times out on macOS ("Timed out trying to get messages from the runInTerminal launcher"); output goes to the dap console instead
 - **Grouped Code Actions**: Intelligent grouping of rust-analyzer actions
 - **Macro Expansion**: View expanded macros in popup
 - **Error Explanations**: Detailed rustc error explanations

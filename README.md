@@ -148,7 +148,7 @@ Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE
 
 ## Rust debugging
 
-rustaceanvim sets up debugging with lldb-dap (Xcode's, linked into `~/.local/bin` by `setup.sh`).
+rustaceanvim sets up debugging with lldb-dap (Xcode's, linked into `~/.local/bin` by `setup.sh`). The program's output shows in the debugger console (dap UI), not a terminal, so it can't read keyboard input while debugged.
 
 - Debug a binary or test: `<leader>db` on a line, then `<leader>dc` → pick a Cargo target (it builds it, then debugs the result), or `<leader>rd` for rust-analyzer's list of debuggables
 - Debug a test: cursor in the test, `<leader>td`
