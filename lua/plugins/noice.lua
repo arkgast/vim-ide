@@ -4,6 +4,14 @@ require("notify").setup({
   -- wrap long messages (e.g. DAP launch errors) instead of cutting them at max_width
   render = "wrapped-compact",
   stages = "fade",
+  -- The fade needs the colour behind the window. Its default, the
+  -- NotifyBackground group (linked to Normal), can lack a background, e.g.
+  -- while the colorscheme is (re)loading; notify then shows a "has no
+  -- background highlight" warning. Use Normal's background, else gruvbox's.
+  background_colour = function()
+    local bg = vim.api.nvim_get_hl(0, { name = "Normal", link = false }).bg
+    return bg and string.format("#%06x", bg) or "#282828"
+  end,
 })
 vim.notify = require("notify")
 
