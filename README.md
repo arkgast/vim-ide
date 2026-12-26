@@ -131,6 +131,7 @@ Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE
 
 There is no DAP debugger for the EVM; Foundry's own debugger opens instead:
 
+- `<leader>dc` lists the choices, as in other languages: **Debug test at cursor**, **Debug a test in this file…**, **Debug last test**. No per-project setup: nvim-dap's "No configuration found for `solidity`" can't be fixed with a config, as no DAP debugger exists for the EVM
 - Debug a test: cursor in a `test…` function, `<leader>dt` (or `<leader>td`); it opens `forge test --debug` for that one test in a new tab, `q` quits and closes it. `<leader>dT` repeats the last one
 - Lint with solhint: add a `.solhint.json` to the project (e.g. `{"extends": "solhint:recommended"}`)
 

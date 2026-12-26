@@ -4,6 +4,10 @@
 -- cursor and open the debugger in a terminal tab at the Foundry root.
 --   <leader>dt / <leader>dT (Solidity buffers): debug nearest / last test,
 --   like Go's and Python's; neotest's <leader>td calls debug_nearest() here.
+--   <leader>dc (Solidity buffers): instead of nvim-dap's "No configuration
+--   found for `solidity`" (there is no DAP adapter to configure), a list
+--   like the other languages' launch configs: test at cursor, a test in
+--   this file, last test. With a DAP session running it continues it.
 local M = {}
 
 local last -- { root, file, contract, test } of the last debugged test
@@ -85,6 +89,98 @@ function M.debug_nearest()
   run(t)
 end
 
+-- Every test function in the buffer, as { test, contract }.
+local tests_query = [[
+  (contract_declaration
+    name: (_) @contract
+    body: (contract_body (function_definition name: (_) @test)))
+]]
+local function file_tests()
+  local ok, parser = pcall(vim.treesitter.get_parser, 0, "solidity")
+  if not ok or not parser then
+    return {}
+  end
+  local query = vim.treesitter.query.parse("solidity", tests_query)
+  local tests = {}
+  for _, match in query:iter_matches(parser:parse()[1]:root(), 0, 0, -1) do
+    local t = {}
+    for id, nodes in pairs(match) do
+      t[query.captures[id]] = vim.treesitter.get_node_text(nodes[1], 0)
+    end
+    if t.test and (t.test:match("^test") or t.test:match("^invariant")) then
+      table.insert(tests, t)
+    end
+  end
+  return tests
+end
+
+function M.debug_in_file()
+  local file = vim.api.nvim_buf_get_name(0)
+  local root = foundry_root(file)
+  if not root then
+    vim.notify("No foundry.toml above " .. file .. " (Foundry's debugger only)", vim.log.levels.WARN)
+    return
+  end
+  local tests = file_tests()
+  if #tests == 0 then
+    vim.notify("No test functions (test*/invariant*) in this file", vim.log.levels.WARN)
+    return
+  end
+  vim.ui.select(tests, {
+    prompt = "Debug Foundry test:",
+    format_item = function(t)
+      return t.contract .. "." .. t.test
+    end,
+  }, function(t)
+    if t then
+      t.root, t.file = root, vim.fs.relpath(root, file) or file
+      last = t
+      run(t)
+    end
+  end)
+end
+
+local choices = {
+  {
+    name = "Debug test at cursor",
+    run = function()
+      M.debug_nearest()
+    end,
+  },
+  {
+    name = "Debug a test in this file…",
+    run = function()
+      M.debug_in_file()
+    end,
+  },
+  {
+    name = "Debug last test",
+    run = function()
+      M.debug_last()
+    end,
+  },
+}
+
+-- <leader>dc in Solidity buffers: continue a running DAP session, else the
+-- Foundry choices (there are no dap.configurations.solidity to pick from).
+function M.continue()
+  local ok, dap = pcall(require, "dap")
+  if ok and dap.session() then
+    dap.continue()
+    return
+  end
+  vim.ui.select(choices, {
+    prompt = "Foundry debugger:",
+    format_item = function(c)
+      return c.name
+    end,
+  }, function(c)
+    if c then
+      c.run()
+    end
+  end)
+end
+
 function M.debug_last()
   if not last then
     vim.notify("No Foundry test debugged yet (<leader>dt)", vim.log.levels.WARN)
@@ -105,6 +201,12 @@ vim.api.nvim_create_autocmd("FileType", {
       vim.tbl_extend("force", opts, { desc = "Debug nearest Foundry test" })
     )
     vim.keymap.set("n", "<leader>dT", M.debug_last, vim.tbl_extend("force", opts, { desc = "Debug last Foundry test" }))
+    vim.keymap.set(
+      "n",
+      "<leader>dc",
+      M.continue,
+      vim.tbl_extend("force", opts, { desc = "Foundry debugger / continue" })
+    )
   end,
 })
 
