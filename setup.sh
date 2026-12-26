@@ -76,8 +76,9 @@ brew install luacheck
 rustup component add rust-analyzer
 rustup component add rustfmt
 rustup component add clippy
-# Debugger: rustaceanvim uses `codelldb` from PATH, else `lldb-dap`. Xcode ships
-# lldb-dap but not on PATH:
+# Debugger: rustaceanvim uses `codelldb` from PATH, else `lldb-dap`; the C/C++
+# configs (lua/plugins/dap-cpp.lua) use `lldb-dap`. Xcode ships it but not on PATH:
+mkdir -p ~/.local/bin
 ln -sf "$(xcrun -f lldb-dap)" ~/.local/bin/lldb-dap
 
 cargo install cargo-watch

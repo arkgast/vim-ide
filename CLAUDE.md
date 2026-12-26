@@ -67,7 +67,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Auto-tagging for HTML/JSX files
   - Treesitter-based folding (files >100 KB skip highlighting, which is also stopped where Neovim's own ftplugin started it (lua, markdown, help, query), and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
-- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript and nvim-dap-go (Delve) for Go
+- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`) and rustaceanvim (lldb-dap) for Rust
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
 - **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer. Telescope maps `<CR>` to `select_tab` in every picker; telescope-ui-select (which backs `vim.ui.select`, e.g. the `<leader>dc` launch-config list) rebinds `<CR>` to `select_default` for its own picker, because the builtin `vim.ui.select` uses `inputlist()`, which noice draws without echoing input

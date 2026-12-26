@@ -142,6 +142,14 @@ require("lazy").setup({
     end,
   },
   {
+    -- C/C++ (and Objective-C) through lldb-dap; no plugin, so the adapter
+    -- and launch configs are registered when nvim-dap loads.
+    "mfussenegger/nvim-dap",
+    config = function()
+      require("plugins.dap-cpp")
+    end,
+  },
+  {
     "leoluz/nvim-dap-go",
     dependencies = { "mfussenegger/nvim-dap" },
     ft = "go",
