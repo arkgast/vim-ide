@@ -10,6 +10,13 @@ require("neotest").setup({
     -- gotestsum writes the JSON results to a file, which is more reliable than
     -- parsing `go test -json` from stdout
     require("neotest-golang")({ runner = "gotestsum" }),
+    -- pytest when the project has it, else unittest; the project venv's
+    -- python (same lookup as pyright); <leader>td debugs through debugpy
+    require("neotest-python")({
+      python = function(root)
+        return require("python_venv").python(root) or "python3"
+      end,
+    }),
   },
   status = { virtual_text = true },
   output = { open_on_run = true },

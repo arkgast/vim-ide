@@ -94,11 +94,13 @@ cargo install cargo-watch
 # CSharp
 dotnet tool install --global csharp-ls
 
-# Python (pyright: types/LSP, ruff: lint LSP, black: format, djlint: Django templates)
+# Python (pyright: types/LSP, ruff: lint LSP, black: format, djlint: Django
+# templates, debugpy: debugger, its `debugpy-adapter` is what nvim-dap runs)
 npm i -g pyright
 uv tool install ruff
 uv tool install black
 uv tool install djlint
+uv tool install debugpy
 
 # Go
 # Homebrew's Go only (oh-my-posh depends on it too). Don't also install the

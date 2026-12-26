@@ -68,7 +68,7 @@ LSP setup is centralized in `lua/plugins/nvim-lspconfig.lua` using the new Neovi
   - Auto-tagging for HTML/JSX files
   - Treesitter-based folding (files >100 KB skip highlighting, which is also stopped where Neovim's own ftplugin started it (lua, markdown, help, query), and use `indent` folding instead of the treesitter foldexpr)
   - nvim-autopairs (`check_ts`): brackets/quotes are not auto-paired inside strings, template literals (outside `${}`) or comments; `enable_bracket_in_quote = false` is required for this, otherwise the plugin pairs brackets inside `"|"` before the treesitter check runs
-- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`) and rustaceanvim (lldb-dap) for Rust
+- **Debugging**: DAP setup with vscode-js-debug for JavaScript/TypeScript, nvim-dap-go (Delve) for Go, lldb-dap for C/C++ (`lua/plugins/dap-cpp.lua`), nvim-dap-python (debugpy) for Python and rustaceanvim (lldb-dap) for Rust
 - **AI Integration**: Avante plugin configured with Ollama (qwen2.5-coder:14b model at localhost:11434)
 - **Git**: Integration via vim-fugitive and gitsigns with extensive keybindings for staging, diffing, and hunk navigation
 - **File Navigation**: Telescope with fzf-native extension, nvim-tree for file explorer. Telescope maps `<CR>` to `select_tab` in every picker; telescope-ui-select (which backs `vim.ui.select`, e.g. the `<leader>dc` launch-config list) rebinds `<CR>` to `select_default` for its own picker, because the builtin `vim.ui.select` uses `inputlist()`, which noice draws without echoing input
@@ -408,7 +408,7 @@ The `lldb-dap` adapter has three configs: **Launch program** and **Launch progra
 
 ## Python / Django Development
 
-Tooling: pyright (types, completion, go-to-definition), ruff LSP (lint diagnostics and quick fixes), black (format on save), djlint (format Django templates), treesitter `python` + `htmldjango` parsers.
+Tooling: pyright (types, completion, go-to-definition), ruff LSP (lint diagnostics and quick fixes), black (format on save), djlint (format Django templates), debugpy via nvim-dap-python (debugging, `lua/plugins/dap-python.lua`), neotest-python (tests), treesitter `python` + `htmldjango` parsers.
 
 ### One-time machine setup
 
@@ -417,6 +417,7 @@ npm i -g pyright          # re-run after switching the default nvm Node version
 uv tool install ruff
 uv tool install black
 uv tool install djlint
+uv tool install debugpy   # provides debugpy-adapter, which nvim-dap runs
 ```
 
 Then `:TSUpdate htmldjango` in Neovim (it also auto-installs the first time a template is opened).
@@ -460,3 +461,14 @@ Then `:TSUpdate htmldjango` in Neovim (it also auto-installs the first time a te
 - `:checkhealth vim.lsp`: `pyright` and `ruff` should be attached to a `.py` buffer.
 - `import django` shows no "unresolved import" diagnostic. If it does, the venv is not in the detected root.
 - `<leader>oi` removes unused imports and sorts them (ruff); `ga` shows ruff fixes.
+- `<leader>tf` in a test file marks each test passed/failed (pytest if the venv has it, else unittest).
+
+### Debugging (nvim-dap-python)
+
+`lua/plugins/dap-python.lua`, loaded on the first Python buffer. The adapter is the global `debugpy-adapter`; the program runs with the project venv's python (`lua/python_venv.lua`, the same lookup as pyright), so projects don't need debugpy installed. dap-python's own configs are off (`include_configs = false`); ours use the names the other languages use:
+
+- **Launch file** / **Launch file with arguments**: the current file, cwd at the project root, output in the DAP terminal
+- **Django: runserver**: `manage.py runserver --noreload` (the autoreloader's child process would miss breakpoints), Django template debugging on
+- **Attach to debugpy (port 5678)**: for an app started with `python -m debugpy --listen 5678 --wait-for-client app.py` (that needs `uv add --dev debugpy` in the project)
+
+Buffer-local `<leader>dt` debugs the nearest test (dap-python detects pytest, Django or unittest) and `<leader>dT` re-runs the last one, like Go's. neotest's `<leader>td` debugs through the same adapter.

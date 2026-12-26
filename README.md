@@ -24,7 +24,7 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>de` | Evaluate the expression under the cursor / selection |
 | `<leader>du` | Toggle the debugger UI |
 | `<leader>dX` | Clear all breakpoints |
-| `<leader>dt` / `<leader>dT` | Debug nearest / last Go test (Go buffers) |
+| `<leader>dt` / `<leader>dT` | Debug nearest / last test (Go and Python buffers) |
 
 ### Tests (`<leader>t`, neotest)
 
@@ -38,7 +38,7 @@ The debugger UI opens when a session starts and closes when it ends.
 | `<leader>tw` | Re-run the file's tests on save |
 | `<leader>tx` | Stop running tests |
 
-Adapters: Jest, Vitest, Rust, plenary and Go (gotestsum).
+Adapters: Jest, Vitest, Rust, plenary, Go (gotestsum) and Python (pytest, else unittest).
 
 ### Git (`<leader>g`, `<leader>h`)
 
@@ -113,6 +113,13 @@ Treesitter text objects, Rust, crates.nvim and Anchor keys are listed in `CLAUDE
 - Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (works for `.js` and `.ts`)
 - Debug a running app: start it with `node --inspect app.js`, then `<leader>dc` → **Attach to process**
 - Debug a Jest/Vitest test: cursor in the test, `<leader>td`
+
+## Python debugging
+
+- Debug a file: `<leader>db` on a line, then `<leader>dc` → **Launch file** (runs with the project's `.venv` python)
+- Django: `<leader>dc` → **Django: runserver**, breakpoints in views and templates
+- Debug a test: cursor in the test, `<leader>dt` (`<leader>dT` repeats the last one)
+- Attach: start the app with `python -m debugpy --listen 5678 --wait-for-client app.py`, then `<leader>dc` → **Attach to debugpy (port 5678)**
 
 ## Go quick start
 

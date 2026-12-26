@@ -159,6 +159,16 @@ require("lazy").setup({
     end,
   },
   {
+    -- Python through debugpy (`debugpy-adapter`, installed by setup.sh); the
+    -- program runs with the project's venv python.
+    "mfussenegger/nvim-dap-python",
+    dependencies = { "mfussenegger/nvim-dap" },
+    ft = "python",
+    config = function()
+      require("plugins.dap-python")
+    end,
+  },
+  {
     "rcarriga/nvim-dap-ui",
     dependencies = { "mfussenegger/nvim-dap", "nvim-neotest/nvim-nio" },
     config = function()
@@ -394,6 +404,8 @@ require("lazy").setup({
       "nvim-neotest/neotest-jest",
       "marilari88/neotest-vitest",
       "nvim-neotest/neotest-plenary",
+      -- Python: pytest (or unittest); DAP strategy uses debugpy.
+      "nvim-neotest/neotest-python",
       -- Go: runs tests through gotestsum (also installed by setup.sh; the
       -- build hook keeps it current on plugin updates); DAP strategy uses
       -- nvim-dap-go.
