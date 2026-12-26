@@ -50,7 +50,36 @@ map("n", "<leader>db", dap.toggle_breakpoint, "Toggle breakpoint")
 map("n", "<leader>dB", function()
   dap.set_breakpoint(vim.fn.input("Breakpoint condition: "))
 end, "Conditional breakpoint")
-map("n", "<leader>dc", dap.continue, "Start / continue")
+-- nvim-dap picks launch configs by the current buffer's filetype, so from the
+-- file tree, quickfix, Trouble, help... it only said "No configuration found
+-- for `NvimTree`". Start from the code window instead: the previous window,
+-- else the first one showing a file.
+local function continue()
+  if dap.session() or vim.bo.buftype == "" then
+    return dap.continue()
+  end
+  local function is_code(win)
+    return win ~= 0 and vim.api.nvim_win_is_valid(win) and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+  end
+  local target = vim.fn.win_getid(vim.fn.winnr("#"))
+  if not is_code(target) then
+    target = nil
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if is_code(win) then
+        target = win
+        break
+      end
+    end
+  end
+  if target then
+    vim.api.nvim_set_current_win(target)
+    -- the code buffer may map its own <leader>dc (Solidity's Foundry list)
+    vim.api.nvim_feedkeys(vim.keycode("<leader>dc"), "m", false)
+    return
+  end
+  dap.continue()
+end
+map("n", "<leader>dc", continue, "Start / continue")
 map("n", "<leader>dn", dap.step_over, "Step over (next)")
 map("n", "<leader>di", dap.step_into, "Step into")
 map("n", "<leader>do", dap.step_out, "Step out")
